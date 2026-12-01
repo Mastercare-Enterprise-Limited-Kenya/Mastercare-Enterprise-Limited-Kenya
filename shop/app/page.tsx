@@ -1,6 +1,7 @@
 "use client";
 import {useMemo,useState} from "react";
-const items=[
+type Product = [string,string,string,string,string,string];
+const items:Product[]=[
 ["a1","Insect Control Solutions","Insecticides","Vegetables · Maize · Fruit","🪲","Crop-specific options for managing common insect pests. Confirm registered products and label directions with our team."],
 ["a2","Fungal Disease Protection","Fungicides","Tomatoes · Potatoes · Beans","🍃","Explore options for common fungal disease challenges. Product choice depends on crop and diagnosis."],
 ["a3","Weed Management","Herbicides","Maize · Cereals · Pasture","🌿","Find suitable weed-control options. Confirm crop, weed type and application timing before use."],
@@ -17,7 +18,7 @@ const items=[
 const cats=["All products","Insecticides","Fungicides","Herbicides","Acaricides","Foliar Feeds","Soil Solutions","Adjuvants","Seeds","Fertilizers","Equipment & PPE","Post-harvest","Animal Health"];
 const ico={"All products":"▦","Insecticides":"🪲","Fungicides":"🍃","Herbicides":"🌿","Acaricides":"🕷️","Foliar Feeds":"💧","Soil Solutions":"🌱","Adjuvants":"🧪","Seeds":"🌽","Fertilizers":"🌾","Equipment & PPE":"🧤","Post-harvest":"📦","Animal Health":"🐄"};
 export default function Home(){
-const [cat,setCat]=useState("All products"),[q,setQ]=useState(""),[cart,setCart]=useState([]),[open,setOpen]=useState(false),[menu,setMenu]=useState(false),[sort,setSort]=useState("Featured"),[details,setDetails]=useState({name:"",phone:"",county:"",crop:""});
+const [cat,setCat]=useState("All products"),[q,setQ]=useState(""),[cart,setCart]=useState<Product[]>([]),[open,setOpen]=useState(false),[menu,setMenu]=useState(false),[sort,setSort]=useState("Featured"),[details,setDetails]=useState({name:"",phone:"",county:"",crop:""});
 const list=useMemo(()=>items.filter(p=>(cat==="All products"||p[2]===cat)&&p.join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==="A-Z"?a[1].localeCompare(b[1]):0),[cat,q,sort]);
 const add=p=>{setCart(old=>old.some(x=>x[0]===p[0])?old:[...old,p]);setOpen(true)};
 const quote=["Hello Mastercare, please quote these products:",...cart.map(p=>"- "+p[1]),"Name: "+details.name,"Phone: "+details.phone,"County/town: "+details.county,"Crop/challenge: "+details.crop].join("\n");
