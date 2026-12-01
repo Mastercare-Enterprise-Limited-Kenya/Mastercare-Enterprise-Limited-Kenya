@@ -20,7 +20,7 @@ const ico={"All products":"▦","Insecticides":"🪲","Fungicides":"🍃","Herbi
 export default function Home(){
 const [cat,setCat]=useState("All products"),[q,setQ]=useState(""),[cart,setCart]=useState<Product[]>([]),[open,setOpen]=useState(false),[menu,setMenu]=useState(false),[sort,setSort]=useState("Featured"),[details,setDetails]=useState({name:"",phone:"",county:"",crop:""});
 const list=useMemo(()=>items.filter(p=>(cat==="All products"||p[2]===cat)&&p.join(" ").toLowerCase().includes(q.toLowerCase())).sort((a,b)=>sort==="A-Z"?a[1].localeCompare(b[1]):0),[cat,q,sort]);
-const add=p=>{setCart(old=>old.some(x=>x[0]===p[0])?old:[...old,p]);setOpen(true)};
+const add=(p:Product)=>{setCart(old=>old.some(x=>x[0]===p[0])?old:[...old,p]);setOpen(true)};
 const quote=["Hello Mastercare, please quote these products:",...cart.map(p=>"- "+p[1]),"Name: "+details.name,"Phone: "+details.phone,"County/town: "+details.county,"Crop/challenge: "+details.crop].join("\n");
 return <main>
 <div className="announcement">MASTERCARE AGRO SHOP　•　Farm inputs for Kenyan growers　•　Expert product guidance　•　Delivery enquiries across Kenya</div>
