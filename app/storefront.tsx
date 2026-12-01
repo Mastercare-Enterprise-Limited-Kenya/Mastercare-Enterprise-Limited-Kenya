@@ -9,7 +9,7 @@ const WHATSAPP = "254742077375";
 const money = (n: number) => formatKES(n);
 const discount = (price: number, original: number) => Math.max(0, Math.round((1 - price / original) * 100));
 
-function Icon({ name }: { name: "search" | "cart" | "close" | "plus" | "minus" | "arrow" | "menu" }) {
+function Icon({ name, className = "h-5 w-5" }: { name: "search" | "cart" | "close" | "plus" | "minus" | "arrow" | "menu" | "sprout" | "bug" | "leaf" | "wheat" | "seed" | "sprayer" | "phone" | "truck" | "shield" | "star" | "message"; className?: string }) {
   const paths: Record<string, string> = {
     search: "M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z",
     cart: "M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6M10 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM18 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z",
@@ -17,10 +17,30 @@ function Icon({ name }: { name: "search" | "cart" | "close" | "plus" | "minus" |
     plus: "M12 5v14M5 12h14",
     minus: "M5 12h14",
     arrow: "M5 12h14m-7-7 7 7-7 7",
-    menu: "M4 6h16M4 12h16M4 18h16"
+    menu: "M4 6h16M4 12h16M4 18h16",
+    sprout: "M12 21v-9m0 4C6 16 3 13 3 8c5 0 9 2 9 8Zm0-4c0-5 3-8 9-8 0 5-3 9-9 9",
+    bug: "M12 8a4 4 0 0 0-4 4v5a4 4 0 0 0 8 0v-5a4 4 0 0 0-4-4ZM9 3l3 3 3-3M4 10l4 2m12-2-4 2M4 17l4-1m12 1-4-1M12 8V5",
+    leaf: "M20 4C10 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-6 11-16ZM4 20l10-10",
+    wheat: "M12 22V3m0 5C8 8 6 6 6 3c4 0 6 2 6 5Zm0 4c4 0 6-2 6-5-4 0-6 2-6 5Zm0 3c-4 0-6-2-6-5 4 0 6 2 6 5Zm0 3c4 0 6-2 6-5-4 0-6 2-6 5Z",
+    seed: "M12 21v-8m0 3C6 16 4 12 4 7c5 0 8 3 8 9Zm0-3c0-5 3-8 8-8 0 5-3 8-8 8Z",
+    sprayer: "M7 7h10l2 4v9H5v-9l2-4Zm2 0V4h6v3m-3 4v5m-3-5h6M17 4h3l2 2",
+    phone: "M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2C10 20 4 14 3 5c0-1 1-2 2-2Z",
+    truck: "M3 6h11v12H3zM14 10h4l3 4v4h-7zM7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+    shield: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-4-11 3 3 5-6",
+    star: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z",
+    message: "M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"
   };
-  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
+
+const categoryIcon = (category: string): "sprout" | "bug" | "leaf" | "wheat" | "seed" | "sprayer" => ({
+  "Herbicides": "sprout",
+  "Insecticides": "bug",
+  "Fungicides": "leaf",
+  "Fertilizers & Foliar Feeds": "wheat",
+  "Certified Seeds": "seed",
+  "Spraying Equipment": "sprayer"
+}[category] as "sprout" | "bug" | "leaf" | "wheat" | "seed" | "sprayer" || "sprout");
 
 function ProductArt({ product, large = false }: { product: FarmProduct; large?: boolean }) {
   const tones: Record<string, string> = {
@@ -189,16 +209,18 @@ export default function Storefront() {
     </section>
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-3 py-3 sm:px-6 lg:gap-7">
-        <a href="#home" className="flex shrink-0 items-center gap-2.5" aria-label="Mastercare home">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#166534] text-2xl text-[#FACC15]">✳</span>
-          <span className="hidden leading-tight sm:block"><strong className="block text-base font-black tracking-tight text-white">MASTERCARE</strong><small className="text-[9px] font-bold uppercase tracking-[.2em] text-[#FACC15]">Enterprises · Kenya</small></span>
+        <a href="#home" className="flex shrink-0 items-center rounded-xl bg-white/95 px-2 py-1.5 shadow-sm ring-1 ring-[#FACC15]/40" aria-label="Mastercare Enterprises Limited Kenya home">
+          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[38px] w-auto object-contain sm:h-[48px]" />
         </a>
         <form className="relative order-3 flex w-full md:order-none md:flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
           <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="min-w-0 w-full rounded-l-xl border border-[#FDE68A] bg-white py-3 pl-10 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#D97706] sm:text-sm" />
           <button type="submit" aria-label="Search catalogue" className="shrink-0 rounded-r-xl bg-[#D97706] px-4 text-white transition hover:bg-[#B45309]"><Icon name="search" /></button>
         </form>
-        <a href="tel:+254742077375" className="hidden whitespace-nowrap text-xs font-bold text-slate-600 hover:text-emerald-700 xl:block">Call support<br/><span className="text-forest">0742 077 375</span></a>
+        <div className="hidden items-center gap-2 xl:flex">
+          <a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full border border-[#FACC15]/50 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><Icon name="message" className="h-4 w-4 text-[#FACC15]"/> WhatsApp</a>
+          <a href="tel:+254742077375" className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"><Icon name="phone" className="h-4 w-4 text-[#FACC15]"/> 0742 077 375</a>
+        </div>
         <button onClick={() => setCartOpen(true)} className="relative ml-auto flex shrink-0 items-center gap-2 rounded-xl bg-[#D97706] px-3 py-3 text-white transition hover:bg-[#B45309] md:ml-0" aria-label={`Open cart, ${itemCount} items`}>
           <Icon name="cart" /><span className="hidden text-xs font-bold sm:inline">Cart</span>
           <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#14532D]">{itemCount}</span>
@@ -208,7 +230,7 @@ export default function Storefront() {
       <nav className="hidden border-t border-white/15 bg-[#166534] md:block">
         <div className="mx-auto flex max-w-[1440px] items-center gap-7 overflow-x-auto px-6 py-3 text-xs font-bold">
           {navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className={`whitespace-nowrap transition hover:text-[#FACC15] ${category === item ? "text-[#FACC15]" : "text-white/90"}`}>{item}</button>)}
-          <a href="#deals" className="ml-auto whitespace-nowrap rounded-full bg-[#FACC15] px-4 py-2 font-extrabold text-[#14532D]">⚡ Flash Deals</a>
+          <a href="#deals" className="ml-auto inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FACC15] px-4 py-2 font-extrabold text-[#14532D]"><Icon name="star" className="h-4 w-4"/> Flash Deals</a>
         </div>
       </nav>
       {mobileMenu && <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-white p-3 md:hidden">{navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className="rounded-lg bg-slate-50 px-3 py-3 text-left text-xs font-bold">{item}</button>)}</div>}
@@ -218,7 +240,7 @@ export default function Storefront() {
       <div className="grid gap-3 lg:grid-cols-[245px_1fr]">
         <aside className="hidden rounded-2xl border border-[#CA8A04]/30 bg-[#14532D] p-4 text-white shadow-sm lg:block">
           <h2 className="mb-3 text-xs font-black uppercase tracking-widest text-[#FACC15]">Shop by category</h2>
-          {categories.map((c, i) => <button key={c} onClick={() => selectCategory(c)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-white/90 transition hover:bg-[#166534] hover:text-[#FACC15]"><span className="text-lg">{["🌿","🐛","🍃","🌾","🌽","🚿"][i]}</span>{c}<span className="ml-auto text-slate-300">›</span></button>)}
+          {categories.map((c) => <button key={c} onClick={() => selectCategory(c)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-white/90 transition hover:bg-[#166534] hover:text-[#FACC15]"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FACC15] to-[#CA8A04] text-[#14532D]"><Icon name={categoryIcon(c)} className="h-4 w-4"/></span>{c}<span className="ml-auto text-slate-300">›</span></button>)}
           <div className="mt-4 rounded-xl bg-[#f1f7eb] p-4"><p className="text-xs font-extrabold text-forest">Need help choosing?</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Tell our team your crop and challenge for product information.</p><a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-black text-emerald-800">Chat with us →</a></div>
         </aside>
         <div className="hero-panel relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-2xl bg-[#174d34] p-6 text-white sm:min-h-[360px] sm:p-10 lg:min-h-[410px]">
@@ -236,7 +258,7 @@ export default function Storefront() {
         </div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-        {[["🛡️","Genuine inputs","Ask for product and batch details"],["🚚","Delivery across Kenya","Courier and local delivery options"],["🌱","Farm support","Speak to our team before ordering"]].map(([icon,title,sub]) => <div key={title} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:gap-3 sm:p-4"><span className="text-xl sm:text-2xl">{icon}</span><span className="min-w-0"><strong className="block text-[10px] font-extrabold text-slate-800 sm:text-xs">{title}</strong><small className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">{sub}</small></span></div>)}
+        {[["🛡️","Genuine inputs","Ask for product and batch details"],["🚚","Delivery across Kenya","Courier and local delivery options"],["🌱","Farm support","Speak to our team before ordering"]].map(([icon,title,sub]) => <div key={title} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:gap-3 sm:p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14532D] to-[#CA8A04] text-[#FACC15]"><Icon name={icon as "shield" | "truck" | "sprout"} className="h-5 w-5"/></span><span className="min-w-0"><strong className="block text-[10px] font-extrabold text-slate-800 sm:text-xs">{title}</strong><small className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">{sub}</small></span></div>)}
       </div>
     </section>
 
@@ -248,6 +270,21 @@ export default function Storefront() {
     </section>
 
     <section id="catalog" className="mx-auto max-w-[1440px] px-3 py-9 sm:px-6 sm:py-12">
+      <section className="mb-8">
+        <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Browse the range</p><h2 className="mt-1 text-xl font-black text-[#14532D] sm:text-2xl">Shop by Category</h2><p className="mt-1 text-xs text-slate-500">Find the right farm essentials for every growing season.</p></div><span className="hidden text-xs font-semibold text-slate-400 sm:block">6 specialist departments</span></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {categories.map((item) => {
+            const count = products.filter((p) => p.category === item).length;
+            const subtitle: Record<string,string> = {"Herbicides":"Weed & grass control","Insecticides":"Crop pest management","Fungicides":"Plant disease care","Fertilizers & Foliar Feeds":"Nutrition & soil health","Certified Seeds":"Maize, tomato & more","Spraying Equipment":"Sprayers & PPE"};
+            return <button key={item} onClick={() => selectCategory(item)} className={`group flex min-h-[150px] flex-col items-start rounded-2xl border bg-white p-4 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#CA8A04] hover:shadow-[0_12px_30px_rgba(202,138,4,.14)] ${category === item ? "border-[#CA8A04] ring-2 ring-[#FACC15]/40" : "border-slate-200"}`}>
+              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#CA8A04] text-[#FACC15] shadow-md transition group-hover:scale-105"><Icon name={categoryIcon(item)} className="h-6 w-6"/></span>
+              <strong className="text-xs font-extrabold leading-4 text-[#14532D]">{item}</strong>
+              <span className="mt-1 text-[10px] leading-4 text-slate-500">{subtitle[item]}</span>
+              <span className="mt-auto pt-2 text-[10px] font-bold text-[#CA8A04]">{count} products <span aria-hidden="true">→</span></span>
+            </button>;
+          })}
+        </div>
+      </section>
       <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-emerald-700">The Mastercare collection</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Shop farm essentials</h2><p className="mt-1 text-xs text-slate-500">Browse products by crop, category or product name.</p></div>
         <span className="text-xs font-semibold text-slate-500">{filtered.length} products found</span>
@@ -273,11 +310,11 @@ export default function Storefront() {
     </section>
 
     <footer className="bg-[#052E16] px-4 py-8 text-center text-[10px] leading-6 text-white/70">
-      <strong className="text-sm text-white">MASTERCARE ENTERPRISES LIMITED KENYA</strong><p className="mt-1">Mfangano Street · +254 742 077 375 · info@mastercareenterpriselimitedkenya.com</p><p className="mt-3">Always read and follow the supplied product label. Verify PCPB registration and permitted uses for crop-protection products before purchase or application.</p><p className="mt-2">© {new Date().getFullYear()} Mastercare Enterprises Limited Kenya.</p>
+      <a href="#home" className="mx-auto mb-3 inline-flex rounded-xl bg-white/95 px-3 py-2"><img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-11 w-auto object-contain"/></a><p className="mt-1">Mfangano Street · +254 742 077 375 · info@mastercareenterpriselimitedkenya.com</p><p className="mt-3">Always read and follow the supplied product label. Verify PCPB registration and permitted uses for crop-protection products before purchase or application.</p><p className="mt-2">© {new Date().getFullYear()} Mastercare Enterprises Limited Kenya.</p>
     </footer>
 
     <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#CA8A04]/40 bg-[#14532D] px-1 py-2 text-[#FACC15] shadow-[0_-5px_25px_rgba(0,0,0,.15)] md:hidden">
-      {[["⌂","Home",() => window.scrollTo({ top: 0, behavior: "smooth" })],["▦","Categories",() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })],["⌕","Search",() => { document.querySelector<HTMLInputElement>('input[aria-label="Search products"]')?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }],["🛒","Cart",() => setCartOpen(true)],["☏","WhatsApp",() => openWhatsApp("Hello Mastercare, I need help choosing farm inputs.")]].map(([icon,label,action]) => <button key={String(label)} onClick={action as () => void} className="flex flex-col items-center gap-1 text-[9px] font-bold text-slate-600"><span className="text-lg leading-5">{icon as string}</span>{label as string}</button>)}
+      {[["sprout","Home",() => window.scrollTo({ top: 0, behavior: "smooth" })],["menu","Categories",() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })],["search","Search",() => { document.querySelector<HTMLInputElement>('input[aria-label="Search products"]')?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }],["cart","Cart",() => setCartOpen(true)],["message","WhatsApp",() => openWhatsApp("Hello Mastercare, I need help choosing farm inputs.")]].map(([icon,label,action]) => <button key={String(label)} onClick={action as () => void} className="flex flex-col items-center gap-1 text-[9px] font-bold text-[#FACC15]"><Icon name={icon as "sprout" | "menu" | "search" | "cart" | "message"} className="h-5 w-5"/>{label as string}</button>)}
     </nav>
 
     {quickView && <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickView(null); }}>
