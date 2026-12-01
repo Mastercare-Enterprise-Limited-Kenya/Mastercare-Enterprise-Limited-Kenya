@@ -2,10 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  --forest: #17452f;
+  --leaf: #2f7650;
+  --lime: #c7e86b;
+}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: #f7f8f2; color: #18372a; font-family: Arial, Helvetica, sans-serif; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+body { margin: 0; background: #f5f6f2; color: #18372a; font-family: Arial, Helvetica, sans-serif; }
 a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
 ::selection { background: #c6e36b; color: #143d2b; }
+:focus-visible { outline: 3px solid #9acb3d; outline-offset: 2px; }
+.product-card { min-height: 100%; }
+.hero-panel { isolation: isolate; }
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  right: 7%;
+  top: 12%;
+  width: 230px;
+  height: 230px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(199,232,107,.2), rgba(199,232,107,0) 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+input::placeholder, textarea::placeholder { color: #94a3b8; }
+select { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
