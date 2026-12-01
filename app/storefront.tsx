@@ -160,6 +160,33 @@ export default function Storefront() {
     <div className="bg-[#052E16] text-[#FACC15] px-4 py-2 text-center text-[10px] font-semibold tracking-wide text-white sm:text-xs">
       Countrywide delivery in Kenya <span className="mx-2 text-lime-300">•</span> Genuine farm inputs <span className="mx-2 text-lime-300">•</span> Call / WhatsApp 0742 077 375
     </div>
+    <section className="promo-marquee" aria-label="Featured agricultural product offers">
+      <div className="promo-marquee__track">
+        {[0, 1].map((copy) => (
+          <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
+            {([...products].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
+              const pack = product.packSizes[0];
+              const off = discount(pack.price, pack.originalPrice);
+              return (
+                <button
+                  className="promo-marquee__item"
+                  key={product.id}
+                  type="button"
+                  tabIndex={copy === 0 ? 0 : -1}
+                  onClick={() => setQuickView(product)}
+                  aria-label={`Quick view ${product.name}, ${money(pack.price)}, ${off}% off`}
+                >
+                  <span className="promo-marquee__icon" aria-hidden="true">{product.icon}</span>
+                  <span className="promo-marquee__name">{product.name}</span>
+                  <strong className="promo-marquee__price">{money(pack.price)}</strong>
+                  <span className="promo-marquee__deal">{off >= 15 ? `${off}% OFF · HOT DEAL` : `${off}% OFF`}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-3 py-3 sm:px-6 lg:gap-7">
         <a href="#home" className="flex shrink-0 items-center gap-2.5" aria-label="Mastercare home">
