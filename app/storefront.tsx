@@ -272,12 +272,12 @@ export default function Storefront() {
     <section id="catalog" className="mx-auto max-w-[1440px] px-3 py-9 sm:px-6 sm:py-12">
       <section className="mb-8">
         <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Browse the range</p><h2 className="mt-1 text-xl font-black text-[#14532D] sm:text-2xl">Shop by Category</h2><p className="mt-1 text-xs text-slate-500">Find the right farm essentials for every growing season.</p></div><span className="hidden text-xs font-semibold text-slate-400 sm:block">6 specialist departments</span></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
           {categories.map((item) => {
             const count = products.filter((p) => p.category === item).length;
             const subtitle: Record<string,string> = {"Herbicides":"Weed & grass control","Insecticides":"Crop pest management","Fungicides":"Plant disease care","Fertilizers & Foliar Feeds":"Nutrition & soil health","Certified Seeds":"Maize, tomato & more","Spraying Equipment":"Sprayers & PPE"};
-            return <button key={item} onClick={() => selectCategory(item)} className={`group flex min-h-[150px] flex-col items-start rounded-2xl border bg-white p-4 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#CA8A04] hover:shadow-[0_12px_30px_rgba(202,138,4,.14)] ${category === item ? "border-[#CA8A04] ring-2 ring-[#FACC15]/40" : "border-slate-200"}`}>
-              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#CA8A04] text-[#FACC15] shadow-md transition group-hover:scale-105"><Icon name={categoryIcon(item)} className="h-6 w-6"/></span>
+            return <button key={item} onClick={() => selectCategory(item)} className={`group flex min-h-[142px] flex-col items-start rounded-2xl border bg-white p-2.5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#CA8A04] hover:shadow-[0_12px_30px_rgba(202,138,4,.14)] sm:min-h-[150px] sm:p-4 ${category === item ? "border-[#CA8A04] ring-2 ring-[#FACC15]/40" : "border-slate-200"}`}>
+              <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#CA8A04] text-[#FACC15] shadow-md transition group-hover:scale-105"><Icon name={categoryIcon(item)} className="h-5 w-5 sm:h-6 sm:w-6"/></span>
               <strong className="text-xs font-extrabold leading-4 text-[#14532D]">{item}</strong>
               <span className="mt-1 text-[10px] leading-4 text-slate-500">{subtitle[item]}</span>
               <span className="mt-auto pt-2 text-[10px] font-bold text-[#CA8A04]">{count} products <span aria-hidden="true">→</span></span>
