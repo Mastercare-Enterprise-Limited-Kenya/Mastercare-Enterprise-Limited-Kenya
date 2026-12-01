@@ -101,3 +101,103 @@ select { cursor: pointer; }
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Featured product ticker: duplicated content keeps the marquee seamless. */
+.promo-marquee {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(250, 204, 21, .45);
+  background: linear-gradient(90deg, #052E16 0%, #14532D 30%, #15803D 55%, #CA8A04 82%, #EAB308 100%);
+  color: #fff;
+  isolation: isolate;
+}
+.promo-marquee__track {
+  display: flex;
+  width: max-content;
+  min-width: max-content;
+  align-items: center;
+  animation: marquee 58s linear infinite;
+  will-change: transform;
+}
+.promo-marquee__group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+}
+.promo-marquee__item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  max-width: min(390px, 82vw);
+  padding: 5px 12px;
+  border: 1px solid rgba(254, 240, 138, .32);
+  border-radius: 999px;
+  background: rgba(5, 46, 22, .34);
+  color: #fff;
+  white-space: nowrap;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.promo-marquee__item::after {
+  content: "✦";
+  margin-left: 3px;
+  color: #FDE68A;
+  font-size: 11px;
+}
+.promo-marquee__item:hover,
+.promo-marquee__item:focus-visible {
+  border-color: rgba(254, 240, 138, .9);
+  background: rgba(5, 46, 22, .78);
+  transform: translateY(-1px);
+}
+.promo-marquee__icon { font-size: 16px; line-height: 1; }
+.promo-marquee__name {
+  overflow: hidden;
+  max-width: 190px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+}
+.promo-marquee__price {
+  color: #FEF08A;
+  font-size: 11px;
+  font-weight: 900;
+}
+.promo-marquee__deal {
+  border-radius: 999px;
+  background: #FEF08A;
+  padding: 3px 7px;
+  color: #14532D;
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: .025em;
+}
+.promo-marquee:hover .promo-marquee__track,
+.promo-marquee:focus-within .promo-marquee__track,
+.promo-marquee:active .promo-marquee__track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 640px) {
+  .promo-marquee { height: 46px; }
+  .promo-marquee__track { animation-duration: 48s; }
+  .promo-marquee__item { gap: 6px; padding: 5px 10px; }
+  .promo-marquee__name { max-width: 145px; font-size: 10px; }
+  .promo-marquee__price { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-marquee__track { animation: none; transform: none; }
+}
