@@ -5,16 +5,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        forest: "#123b3a",
-        leaf: "#168477",
-        lime: "#d5ef75",
-        cream: "#f6f7f2",
-        aqua: "#bcebe0",
-        ink: "#172f35"
+        forest: "#14532D",
+        "forest-dark": "#052E16",
+        crop: "#166534",
+        leaf: "#15803D",
+        gold: "#D97706",
+        "gold-dark": "#B45309",
+        harvest: "#FACC15",
+        "harvest-soft": "#FEF08A",
+        cream: "#FAFDF7",
+        ivory: "#FEFCE8",
+        ink: "#17251B"
       },
       boxShadow: {
-        soft: "0 18px 50px rgba(18, 59, 58, 0.10)",
-        lift: "0 20px 42px rgba(18, 59, 58, 0.13)"
+        soft: "0 18px 50px rgba(20, 83, 45, 0.10)",
+        lift: "0 20px 42px rgba(20, 83, 45, 0.13)",
+        gold: "0 8px 22px rgba(217, 119, 6, 0.18)"
       }
     }
   },
