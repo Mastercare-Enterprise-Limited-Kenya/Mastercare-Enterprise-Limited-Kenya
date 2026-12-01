@@ -1,9 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-labelledby="title desc">
-<title id="title">Mastercare Enterprises Limited Kenya</title><desc id="desc">Mastercare agricultural services brand mark in crop green and harvest gold.</desc>
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14532D"/><stop offset="1" stop-color="#15803D"/></linearGradient></defs>
-<rect x="2" y="2" width="108" height="108" rx="25" fill="url(#g)"/>
-<path d="M56 86V30M56 58C37 58 26 47 26 31c18 0 30 10 30 27Zm0-12c0-20 12-31 31-31 0 18-11 31-31 31Z" fill="none" stroke="#FACC15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 91h64" stroke="#FEF08A" stroke-width="4" stroke-linecap="round"/>
-<text x="130" y="48" fill="#14532D" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="900" letter-spacing="1.2">MASTERCARE</text>
-<text x="132" y="78" fill="#CA8A04" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing="3.2">ENTERPRISES LIMITED · KENYA</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 132" role="img" aria-labelledby="title desc">
+<title id="title">Mastercare Enterprises Limited Kenya</title>
+<desc id="desc">Mastercare professional agricultural solutions logo with a green shield, golden growing crop and bold wordmark.</desc>
+<defs>
+  <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#166534"/><stop offset="1" stop-color="#064E3B"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#FDE68A"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#052E16" flood-opacity=".16"/></filter>
+</defs>
+<g filter="url(#shadow)">
+  <path d="M64 5 117 24v37c0 34-21 55-53 66C32 116 11 95 11 61V24L64 5Z" fill="url(#shield)"/>
+  <path d="M64 17 105 32v29c0 27-15 44-41 55C38 105 23 88 23 61V32l41-15Z" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="2"/>
+</g>
+<path d="M64 96V43" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round"/>
+<path d="M63 68C44 67 35 56 35 41c17 0 28 9 28 27Z" fill="url(#gold)"/>
+<path d="M65 56c1-19 13-29 31-29 0 17-10 29-31 29Z" fill="url(#gold)"/>
+<path d="M64 82c-13-1-21-8-23-20 14 0 23 7 23 20Zm2-12c2-14 11-22 25-22-1 14-10 22-25 22Z" fill="#86EFAC"/>
+<path d="M42 96h44" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+<text x="143" y="64" fill="#14532D" font-family="Arial,Helvetica,sans-serif" font-size="47" font-weight="900" letter-spacing="1.1">MASTERCARE</text>
+<path d="M145 78h386" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+<text x="146" y="103" fill="#475569" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" letter-spacing="4.2">ENTERPRISES LIMITED</text>
+<text x="535" y="103" fill="#B45309" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="800" letter-spacing="2">KENYA</text>
 </svg>
