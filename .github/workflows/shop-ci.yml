@@ -1,0 +1,29 @@
+name: Mastercare shop CI
+
+on:
+  pull_request:
+    paths:
+      - "shop/**"
+      - ".github/workflows/shop-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "shop/**"
+      - ".github/workflows/shop-ci.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: shop/package.json
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build

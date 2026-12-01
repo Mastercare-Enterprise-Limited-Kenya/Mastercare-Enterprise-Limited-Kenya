@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
+import type {FormEvent} from "react";
 
 type Product={id:string;name:string;category:string;price:number;unit:string;description:string;icon:string;tag?:string};
 const products:Product[]=[
@@ -33,7 +34,7 @@ export default function Home(){
  const total=cart.reduce((s,i)=>s+i.qty*i.product.price,0);
  function add(p:Product){setCart(old=>{const found=old.find(i=>i.product.id===p.id);return found?old.map(i=>i.product.id===p.id?{...i,qty:i.qty+1}:i):[...old,{product:p,qty:1}]});setNotice(p.name+" added to your cart");setCartOpen(true)}
  function change(id:string,delta:number){setCart(old=>old.map(i=>i.product.id===id?{...i,qty:i.qty+delta}:i).filter(i=>i.qty>0))}
- async function placeOrder(e:React.FormEvent){e.preventDefault();setBusy(true);setNotice("");
+ async function placeOrder(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");
   try{const res=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer:form,items:cart.map(i=>({productId:i.product.id,quantity:i.qty}))})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Unable to start M-Pesa payment.");
    setNotice(data.message||"Order created. Check your phone for the M-Pesa prompt.");setCheckout(false);setCartOpen(false);setCart([]);
   }catch(err){setNotice(err instanceof Error?err.message:"Something went wrong.");}finally{setBusy(false)}
