@@ -173,23 +173,23 @@ export default function Home() {
           </div>
           <div className="rounded-3xl border border-white/15 bg-white/5 p-8">
             <p className="text-lg font-semibold">Contact details</p>
-            <p className="mt-3 text-sm leading-7 text-white/65">Our contact information is being confirmed. Please check back shortly for verified ways to reach our team.</p>
+            <p className="mt-3 text-sm leading-7 text-white/65">Reach Mastercare Enterprises using the contact details below. We welcome enquiries from farmers, growers and agricultural businesses.</p>
             <dl className="mt-6 space-y-4 text-sm">
               <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
                 <dt className="text-white/60">Phone</dt>
-                <dd className="font-semibold text-white">To be confirmed</dd>
+                <dd><a className="font-semibold text-white transition hover:text-lime" href="tel:+254742077375">+254 742 077 375</a></dd>
               </div>
               <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
                 <dt className="text-white/60">WhatsApp</dt>
-                <dd className="font-semibold text-white">To be confirmed</dd>
+                <dd><a className="font-semibold text-white transition hover:text-lime" href="https://wa.me/254742077375" target="_blank" rel="noopener noreferrer">+254 742 077 375</a></dd>
               </div>
               <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
                 <dt className="text-white/60">Email</dt>
-                <dd className="font-semibold text-white">To be confirmed</dd>
+                <dd><a className="font-semibold text-white transition hover:text-lime" href="mailto:info@mastercareenterpriselimitedkenya.com">info@mastercareenterpriselimitedkenya.com</a></dd>
               </div>
               <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
                 <dt className="text-white/60">Business location</dt>
-                <dd className="font-semibold text-white">To be confirmed</dd>
+                <dd className="font-semibold text-white">Mfangano Street</dd>
               </div>
             </dl>
           </div>
