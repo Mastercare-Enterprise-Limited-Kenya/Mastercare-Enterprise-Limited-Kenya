@@ -229,7 +229,7 @@ export default function Storefront() {
       </div>
       <nav className="hidden border-t border-white/15 bg-[#166534] md:block">
         <div className="mx-auto flex max-w-[1440px] items-center gap-7 overflow-x-auto px-6 py-3 text-xs font-bold">
-          {navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className={`whitespace-nowrap transition hover:text-[#FACC15] ${category === item ? "text-[#FACC15]" : "text-white/90"}`}>{item}</button>)}
+          {navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-1 transition hover:border-[#FACC15] hover:text-[#FACC15] ${category === item ? "border-[#FACC15] text-[#FACC15]" : "border-transparent text-white/90"}`}><Icon name={item === "All Products" ? "sprout" : categoryIcon(item)} className="h-4 w-4"/>{item}</button>)}
           <a href="#deals" className="ml-auto inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FACC15] px-4 py-2 font-extrabold text-[#14532D]"><Icon name="star" className="h-4 w-4"/> Flash Deals</a>
         </div>
       </nav>
@@ -258,7 +258,7 @@ export default function Storefront() {
         </div>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-        {[["🛡️","Genuine inputs","Ask for product and batch details"],["🚚","Delivery across Kenya","Courier and local delivery options"],["🌱","Farm support","Speak to our team before ordering"]].map(([icon,title,sub]) => <div key={title} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:gap-3 sm:p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14532D] to-[#CA8A04] text-[#FACC15]"><Icon name={icon as "shield" | "truck" | "sprout"} className="h-5 w-5"/></span><span className="min-w-0"><strong className="block text-[10px] font-extrabold text-slate-800 sm:text-xs">{title}</strong><small className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">{sub}</small></span></div>)}
+        {[["shield","Genuine inputs","Ask for product and batch details"],["truck","Delivery across Kenya","Courier and local delivery options"],["sprout","Farm support","Speak to our team before ordering"]].map(([icon,title,sub]) => <div key={title} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:gap-3 sm:p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14532D] to-[#CA8A04] text-[#FACC15]"><Icon name={icon as "shield" | "truck" | "sprout"} className="h-5 w-5"/></span><span className="min-w-0"><strong className="block text-[10px] font-extrabold text-slate-800 sm:text-xs">{title}</strong><small className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">{sub}</small></span></div>)}
       </div>
     </section>
 
