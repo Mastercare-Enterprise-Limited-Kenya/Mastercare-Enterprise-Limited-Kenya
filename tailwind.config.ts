@@ -5,13 +5,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        forest: "#143d2b",
-        leaf: "#2f855a",
-        lime: "#c6e36b",
-        cream: "#f7f8f2"
+        forest: "#123b3a",
+        leaf: "#168477",
+        lime: "#d5ef75",
+        cream: "#f6f7f2",
+        aqua: "#bcebe0",
+        ink: "#172f35"
       },
       boxShadow: {
-        soft: "0 18px 50px rgba(20, 61, 43, 0.10)"
+        soft: "0 18px 50px rgba(18, 59, 58, 0.10)",
+        lift: "0 20px 42px rgba(18, 59, 58, 0.13)"
       }
     }
   },
