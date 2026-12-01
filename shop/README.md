@@ -4,7 +4,7 @@ A mobile-first Next.js e-commerce application for Mastercare's agrochemicals, se
 
 ## Included
 
-- Responsive customer storefront, catalogue search/category filters, shopping bag and delivery checkout.
+- Responsive customer storefront, live database-backed catalogue with fallback demo items, search/category filters, shopping bag and delivery checkout.
 - M-Pesa Daraja STK Push initiation and callback receiver.
 - Supabase schema for products, profiles, orders and order items.
 - Staff sign-in at `/admin`, product catalogue management and order fulfilment status workflow.
@@ -35,7 +35,7 @@ The visible storefront entries are illustrative demo data and must be replaced w
 
 Create a Safaricom Daraja app and configure shortcode, consumer key/secret, passkey and the public HTTPS callback URL ending in `/api/mpesa/callback`. Start with `MPESA_ENV=sandbox`. Switch to production only after Safaricom production approval and end-to-end verification. Never expose the service-role key, consumer secret or passkey to browser code.
 
-The callback matches the STK checkout request ID and checks the received amount against the stored order total before marking it paid. Add STK query/reconciliation, operational monitoring and duplicate/late callback tests before launch.
+The callback calls an atomic database function that matches the STK checkout request ID, checks the amount and receipt, locks stock rows, decrements stock on successful payment and treats duplicate callbacks idempotently. If stock is insufficient or payment data mismatches, the order is flagged for manual review. Add STK query/reconciliation, operational monitoring and duplicate/late callback tests before launch.
 
 ## Delivery
 

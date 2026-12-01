@@ -90,3 +90,66 @@ for each row execute procedure public.handle_new_user();
 -- Profile access is read-only for its owner; role changes are service/admin-operated.
 drop policy if exists "Users can read own profile" on public.profiles;
 create policy "Users can read own profile" on public.profiles for select using (id=auth.uid());
+
+
+-- Atomically confirm a successful M-Pesa payment and reserve/decrement stock.
+-- Duplicate callbacks are idempotent; stock shortages are flagged for manual review.
+create or replace function public.finalize_mpesa_payment(
+ p_checkout_request_id text,
+ p_amount integer,
+ p_receipt text,
+ p_callback jsonb
+) returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+ v_order public.orders%rowtype;
+ v_item record;
+begin
+ select * into v_order from public.orders
+ where mpesa_checkout_request_id = p_checkout_request_id
+ for update;
+ if not found then return 'order_not_found'; end if;
+ if v_order.payment_status = 'paid' then return 'already_paid'; end if;
+ if p_amount <> v_order.total_kes or p_receipt is null or length(trim(p_receipt)) = 0 then
+   update public.orders set payment_status='review', order_status='payment_review', mpesa_callback=p_callback
+   where id=v_order.id;
+   return 'amount_or_receipt_mismatch';
+ end if;
+
+ -- Lock all affected product rows in a stable order before checking quantities.
+ perform 1 from public.products p
+ join public.order_items oi on oi.product_id=p.id
+ where oi.order_id=v_order.id
+ order by p.id
+ for update of p;
+
+ if exists (
+   select 1 from public.order_items oi
+   join public.products p on p.id=oi.product_id
+   where oi.order_id=v_order.id and p.stock_quantity < oi.quantity
+ ) then
+   update public.orders set payment_status='review', order_status='payment_review', mpesa_receipt_number=p_receipt, mpesa_callback=p_callback
+   where id=v_order.id;
+   return 'insufficient_stock';
+ end if;
+
+ for v_item in
+   select product_id, quantity from public.order_items
+   where order_id=v_order.id order by product_id
+ loop
+   update public.products set stock_quantity=stock_quantity-v_item.quantity, updated_at=now()
+   where id=v_item.product_id;
+ end loop;
+
+ update public.orders set payment_status='paid', order_status='processing',
+   mpesa_receipt_number=p_receipt, paid_at=now(), mpesa_callback=p_callback
+ where id=v_order.id;
+ return 'paid';
+end;
+$$;
+
+revoke all on function public.finalize_mpesa_payment(text,integer,text,jsonb) from public, anon, authenticated;
+grant execute on function public.finalize_mpesa_payment(text,integer,text,jsonb) to service_role;

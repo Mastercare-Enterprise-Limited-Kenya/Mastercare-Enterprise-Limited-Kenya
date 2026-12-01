@@ -1,6 +1,6 @@
 "use client";
 
-import {useMemo,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 
 type Product={id:string;name:string;category:string;price:number;unit:string;description:string;icon:string;tag?:string};
 const products:Product[]=[
@@ -18,7 +18,7 @@ const money=(n:number)=>new Intl.NumberFormat("en-KE",{style:"currency",currency
 type CartItem={product:Product;qty:number};
 
 export default function Home(){
- const [category,setCategory]=useState("All products");
+ const [catalog,setCatalog]=useState<Product[]>(products);\n useEffect(()=>{fetch("/api/products").then(r=>r.ok?r.json():null).then(d=>{if(d?.products?.length)setCatalog(d.products.map((p: any)=>({...p,price:Number(p.price_kes),icon:p.category==="Seeds"?"🌱":p.category==="Fertilizers"?"🌾":p.category==="Equipment"?"🧰":"🛡️"})))}).catch(()=>{});},[]);\n const [category,setCategory]=useState("All products");
  const [search,setSearch]=useState("");
  const [cart,setCart]=useState<CartItem[]>([]);
  const [cartOpen,setCartOpen]=useState(false);
@@ -26,7 +26,7 @@ export default function Home(){
  const [notice,setNotice]=useState("");
  const [busy,setBusy]=useState(false);
  const [form,setForm]=useState({name:"",phone:"",county:"",town:"",address:""});
- const visible=useMemo(()=>products.filter(p=>(category==="All products"||p.category===category)&&(`${p.name} ${p.category} ${p.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
+ const visible=useMemo(()=>catalog.filter(p=>(category==="All products"||p.category===category)&&(`${p.name} ${p.category} ${p.description}`.toLowerCase().includes(search.toLowerCase()))),[category,search]);
  const count=cart.reduce((s,i)=>s+i.qty,0);
  const total=cart.reduce((s,i)=>s+i.qty*i.product.price,0);
  function add(p:Product){setCart(old=>{const found=old.find(i=>i.product.id===p.id);return found?old.map(i=>i.product.id===p.id?{...i,qty:i.qty+1}:i):[...old,{product:p,qty:1}]});setNotice(p.name+" added to your cart");setCartOpen(true)}
