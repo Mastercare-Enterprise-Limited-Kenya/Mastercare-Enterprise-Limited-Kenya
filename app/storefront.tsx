@@ -167,7 +167,7 @@ export default function Storefront() {
           <span className="hidden leading-tight sm:block"><strong className="block text-base font-black tracking-tight text-forest">MASTERCARE</strong><small className="text-[9px] font-bold uppercase tracking-[.2em] text-emerald-700">Enterprises · Kenya</small></span>
         </a>
         <form className="relative order-3 w-full md:order-none md:flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
-          <Icon name="search" />
+          <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="absolute inset-0 w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-xs outline-none transition focus:border-emerald-600 focus:bg-white sm:text-sm" />
         </form>
         <a href="tel:+254742077375" className="hidden whitespace-nowrap text-xs font-bold text-slate-600 hover:text-emerald-700 xl:block">Call support<br/><span className="text-forest">0742 077 375</span></a>
@@ -196,9 +196,9 @@ export default function Storefront() {
         <div className="hero-panel relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-2xl bg-[#174d34] p-6 text-white sm:min-h-[360px] sm:p-10 lg:min-h-[410px]">
           <div className="hero-orb absolute -right-10 -top-24 h-80 w-80 rounded-full border-[40px] border-white/5 sm:h-[460px] sm:w-[460px]" />
           <div className="relative z-10 max-w-xl">
-            <span className="inline-flex rounded-full border border-lime-200/30 bg-lime-200/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-lime-200">Your farm input marketplace</span>
-            <h1 className="mt-5 max-w-lg text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Grow better.<br/><span className="text-lime-300">Harvest more.</span></h1>
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/75">Shop crop protection, plant nutrition, certified seeds and practical farm equipment — all in one place.</p>
+            <span className="inline-flex rounded-full border border-lime-200/30 bg-lime-200/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-lime-200">Planting season picks · Kenya</span>
+            <h1 className="mt-5 max-w-lg text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">Plant with confidence.<br/><span className="text-lime-300">Grow with Mastercare.</span></h1>
+            <p className="mt-4 max-w-md text-sm leading-6 text-white/75">Explore crop protection, plant nutrition, certified seeds and practical farm equipment. Ask us about seasonal bundles and bulk agrovet orders.</p>
             <button onClick={() => selectCategory("All Products")} className="mt-6 rounded-xl bg-lime-300 px-6 py-3.5 text-xs font-black text-forest shadow-lg transition hover:bg-white">Shop all products <span className="ml-2">→</span></button>
           </div>
           <div className="relative z-10 mt-7 flex flex-wrap gap-2 text-[10px] font-semibold text-white/90 sm:gap-3">
