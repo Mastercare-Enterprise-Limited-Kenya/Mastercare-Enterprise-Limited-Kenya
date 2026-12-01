@@ -47,7 +47,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
   return <article className="product-card group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl">
     <div className="relative">
       <ProductArt product={product} />
-      {off > 0 && <span className="absolute right-3 top-3 rounded-md bg-[#e94f3d] px-2.5 py-1 text-xs font-black text-white">{off}% OFF</span>}
+      {off > 0 && <span className="absolute right-3 top-3 rounded-md bg-[#D97706] px-2.5 py-1 text-xs font-black text-white">{off}% OFF</span>}
       <span className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold ${product.stock === "In stock" ? "bg-emerald-700 text-white" : product.stock === "Low stock" ? "bg-amber-500 text-white" : "bg-slate-700 text-white"}`}>{product.stock}</span>
     </div>
     <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
@@ -64,7 +64,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
         <span className="text-xs text-slate-400 line-through">{money(pack.originalPrice)}</span>
       </div>
       <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-        <button onClick={onAdd} className="rounded-xl bg-forest px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-700">Add to Cart</button>
+        <button onClick={onAdd} className="rounded-xl bg-[#D97706] px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#B45309]">Add to Cart</button>
         <button onClick={onView} aria-label={`View details for ${product.name}`} className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-700 hover:border-emerald-600 hover:text-emerald-700">Details</button>
       </div>
     </div>
@@ -156,31 +156,32 @@ export default function Storefront() {
   const navCategories = ["All Products", ...categories];
   const selectCategory = (value: string) => { setCategory(value); setMobileMenu(false); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); };
 
-  return <main className="min-h-screen bg-[#f5f6f2] pb-20 text-slate-800 md:pb-0">
-    <div className="bg-[#123c2a] px-4 py-2 text-center text-[10px] font-semibold tracking-wide text-white sm:text-xs">
+  return <main className="min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
+    <div className="bg-[#052E16] text-[#FACC15] px-4 py-2 text-center text-[10px] font-semibold tracking-wide text-white sm:text-xs">
       Countrywide delivery in Kenya <span className="mx-2 text-lime-300">•</span> Genuine farm inputs <span className="mx-2 text-lime-300">•</span> Call / WhatsApp 0742 077 375
     </div>
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-3 py-3 sm:px-6 lg:gap-7">
         <a href="#home" className="flex shrink-0 items-center gap-2.5" aria-label="Mastercare home">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-2xl text-lime-300">✳</span>
-          <span className="hidden leading-tight sm:block"><strong className="block text-base font-black tracking-tight text-forest">MASTERCARE</strong><small className="text-[9px] font-bold uppercase tracking-[.2em] text-emerald-700">Enterprises · Kenya</small></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#166534] text-2xl text-[#FACC15]">✳</span>
+          <span className="hidden leading-tight sm:block"><strong className="block text-base font-black tracking-tight text-white">MASTERCARE</strong><small className="text-[9px] font-bold uppercase tracking-[.2em] text-[#FACC15]">Enterprises · Kenya</small></span>
         </a>
-        <form className="relative order-3 w-full md:order-none md:flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
+        <form className="relative order-3 flex w-full md:order-none md:flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
           <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="absolute inset-0 w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-xs outline-none transition focus:border-emerald-600 focus:bg-white sm:text-sm" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="min-w-0 w-full rounded-l-xl border border-[#FDE68A] bg-white py-3 pl-10 pr-3 text-xs text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#D97706] sm:text-sm" />
+          <button type="submit" aria-label="Search catalogue" className="shrink-0 rounded-r-xl bg-[#D97706] px-4 text-white transition hover:bg-[#B45309]"><Icon name="search" /></button>
         </form>
         <a href="tel:+254742077375" className="hidden whitespace-nowrap text-xs font-bold text-slate-600 hover:text-emerald-700 xl:block">Call support<br/><span className="text-forest">0742 077 375</span></a>
-        <button onClick={() => setCartOpen(true)} className="relative ml-auto flex shrink-0 items-center gap-2 rounded-xl bg-forest px-3 py-3 text-white transition hover:bg-emerald-700 md:ml-0" aria-label={`Open cart, ${itemCount} items`}>
+        <button onClick={() => setCartOpen(true)} className="relative ml-auto flex shrink-0 items-center gap-2 rounded-xl bg-[#D97706] px-3 py-3 text-white transition hover:bg-[#B45309] md:ml-0" aria-label={`Open cart, ${itemCount} items`}>
           <Icon name="cart" /><span className="hidden text-xs font-bold sm:inline">Cart</span>
-          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f5a623] px-1 text-[10px] font-black text-forest">{itemCount}</span>
+          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#14532D]">{itemCount}</span>
         </button>
         <button className="ml-1 rounded-lg border border-slate-200 p-2 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle categories"><Icon name="menu"/></button>
       </div>
-      <nav className="hidden border-t border-slate-100 md:block">
+      <nav className="hidden border-t border-white/15 bg-[#166534] md:block">
         <div className="mx-auto flex max-w-[1440px] items-center gap-7 overflow-x-auto px-6 py-3 text-xs font-bold">
-          {navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className={`whitespace-nowrap transition hover:text-emerald-700 ${category === item ? "text-emerald-800" : "text-slate-600"}`}>{item}</button>)}
-          <a href="#deals" className="ml-auto whitespace-nowrap rounded-full bg-[#fff1d8] px-4 py-2 font-extrabold text-[#a35c00]">⚡ Flash Deals</a>
+          {navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className={`whitespace-nowrap transition hover:text-[#FACC15] ${category === item ? "text-[#FACC15]" : "text-white/90"}`}>{item}</button>)}
+          <a href="#deals" className="ml-auto whitespace-nowrap rounded-full bg-[#FACC15] px-4 py-2 font-extrabold text-[#14532D]">⚡ Flash Deals</a>
         </div>
       </nav>
       {mobileMenu && <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-white p-3 md:hidden">{navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className="rounded-lg bg-slate-50 px-3 py-3 text-left text-xs font-bold">{item}</button>)}</div>}
@@ -188,9 +189,9 @@ export default function Storefront() {
 
     <section id="home" className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-6">
       <div className="grid gap-3 lg:grid-cols-[245px_1fr]">
-        <aside className="hidden rounded-2xl bg-white p-4 shadow-sm lg:block">
-          <h2 className="mb-3 text-xs font-black uppercase tracking-widest text-slate-500">Shop by category</h2>
-          {categories.map((c, i) => <button key={c} onClick={() => selectCategory(c)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-slate-700 transition hover:bg-[#eef5e9] hover:text-emerald-800"><span className="text-lg">{["🌿","🐛","🍃","🌾","🌽","🚿"][i]}</span>{c}<span className="ml-auto text-slate-300">›</span></button>)}
+        <aside className="hidden rounded-2xl border border-[#CA8A04]/30 bg-[#14532D] p-4 text-white shadow-sm lg:block">
+          <h2 className="mb-3 text-xs font-black uppercase tracking-widest text-[#FACC15]">Shop by category</h2>
+          {categories.map((c, i) => <button key={c} onClick={() => selectCategory(c)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-white/90 transition hover:bg-[#166534] hover:text-[#FACC15]"><span className="text-lg">{["🌿","🐛","🍃","🌾","🌽","🚿"][i]}</span>{c}<span className="ml-auto text-slate-300">›</span></button>)}
           <div className="mt-4 rounded-xl bg-[#f1f7eb] p-4"><p className="text-xs font-extrabold text-forest">Need help choosing?</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Tell our team your crop and challenge for product information.</p><a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-black text-emerald-800">Chat with us →</a></div>
         </aside>
         <div className="hero-panel relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-2xl bg-[#174d34] p-6 text-white sm:min-h-[360px] sm:p-10 lg:min-h-[410px]">
@@ -213,9 +214,9 @@ export default function Storefront() {
     </section>
 
     <section id="deals" className="mx-auto mt-8 max-w-[1440px] px-3 sm:px-6">
-      <div className="flex items-center justify-between rounded-2xl bg-[#fff0d9] px-4 py-4 sm:px-6">
+      <div className="flex items-center justify-between rounded-2xl border border-[#FDE68A] bg-gradient-to-r from-[#FEF08A] via-[#FACC15] to-[#FDE68A] px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3"><span className="text-2xl">⚡</span><div><h2 className="text-sm font-black text-[#874b00] sm:text-base">Farm input deals</h2><p className="text-[10px] text-[#9b6b2b]">Selected offers · Prices are indicative and subject to confirmation</p></div></div>
-        <button onClick={() => { setSort("low"); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-lg bg-[#a45c00] px-3 py-2 text-[10px] font-black text-white sm:px-4">Explore deals</button>
+        <button onClick={() => { setSort("low"); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-lg bg-[#14532D] px-3 py-2 text-[10px] font-black text-[#FACC15] sm:px-4">Explore deals</button>
       </div>
     </section>
 
@@ -244,11 +245,11 @@ export default function Storefront() {
       </div>
     </section>
 
-    <footer className="bg-[#102f22] px-4 py-8 text-center text-[10px] leading-6 text-white/65">
+    <footer className="bg-[#052E16] px-4 py-8 text-center text-[10px] leading-6 text-white/70">
       <strong className="text-sm text-white">MASTERCARE ENTERPRISES LIMITED KENYA</strong><p className="mt-1">Mfangano Street · +254 742 077 375 · info@mastercareenterpriselimitedkenya.com</p><p className="mt-3">Always read and follow the supplied product label. Verify PCPB registration and permitted uses for crop-protection products before purchase or application.</p><p className="mt-2">© {new Date().getFullYear()} Mastercare Enterprises Limited Kenya.</p>
     </footer>
 
-    <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white px-1 py-2 shadow-[0_-5px_25px_rgba(0,0,0,.08)] md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#CA8A04]/40 bg-[#14532D] px-1 py-2 text-[#FACC15] shadow-[0_-5px_25px_rgba(0,0,0,.15)] md:hidden">
       {[["⌂","Home",() => window.scrollTo({ top: 0, behavior: "smooth" })],["▦","Categories",() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })],["⌕","Search",() => { document.querySelector<HTMLInputElement>('input[aria-label="Search products"]')?.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); }],["🛒","Cart",() => setCartOpen(true)],["☏","WhatsApp",() => openWhatsApp("Hello Mastercare, I need help choosing farm inputs.")]].map(([icon,label,action]) => <button key={String(label)} onClick={action as () => void} className="flex flex-col items-center gap-1 text-[9px] font-bold text-slate-600"><span className="text-lg leading-5">{icon as string}</span>{label as string}</button>)}
     </nav>
 
@@ -258,7 +259,7 @@ export default function Storefront() {
         <div className="grid gap-5 sm:grid-cols-[.8fr_1.2fr]"><ProductArt product={quickView} large/><div><p className="text-xs font-bold text-emerald-700">{quickView.brand} · {quickView.category}</p><h2 className="mt-2 text-2xl font-black text-slate-900">{quickView.name}</h2><p className="mt-2 text-sm text-slate-500">{quickView.description}</p><p className="mt-3 text-xs"><strong>Active ingredient / composition:</strong> {quickView.activeIngredient}</p><p className="mt-2 text-xs"><strong>Target crops:</strong> {quickView.crops.join(", ")}</p><p className="mt-2 text-xs"><strong>Target pests / use:</strong> {quickView.targets.join(", ")}</p><div className="mt-4 flex flex-wrap gap-2">{quickView.packSizes.map((p) => <span key={p.label} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-bold">{p.label} · {money(p.price)}</span>)}</div></div></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-xs font-black">Dosage & use</h3><p className="mt-2 text-[11px] leading-5 text-slate-600">{quickView.dosage}</p></div><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-xs font-black">Safety</h3><p className="mt-2 text-[11px] leading-5 text-slate-600">{quickView.safety}</p></div><div className="rounded-xl bg-slate-50 p-4"><h3 className="text-xs font-black">Compliance</h3><p className="mt-2 text-[11px] leading-5 text-slate-600">{quickView.compliance}</p></div></div>
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-[10px] leading-5 text-amber-900">This is general catalogue information, not a pesticide label or application recommendation. Confirm the original Kenyan label and current PCPB registration before purchase or use. For seeds, request current KEPHIS certification details.</p>
-        <button onClick={() => { setQuickView(null); addToCart(quickView); }} className="mt-5 w-full rounded-xl bg-forest py-3.5 text-xs font-black text-white">Add to cart</button>
+        <button onClick={() => { setQuickView(null); addToCart(quickView); }} className="mt-5 w-full rounded-xl bg-[#D97706] py-3.5 text-xs font-black text-white">Add to cart</button>
       </div>
     </div>}
 
@@ -268,7 +269,7 @@ export default function Storefront() {
         <div className="flex-1 overflow-y-auto p-5">
           {cart.length === 0 ? <div className="py-16 text-center"><span className="text-5xl">🛒</span><p className="mt-4 font-bold">Your cart is empty</p><p className="mt-1 text-xs text-slate-500">Add farm inputs to start an order.</p><button onClick={() => setCartOpen(false)} className="mt-5 rounded-xl bg-forest px-5 py-3 text-xs font-bold text-white">Continue shopping</button></div> : cart.map((line) => { const p = cartProduct(line); return <div key={line.key} className="flex gap-3 border-b border-slate-100 py-4"><div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#edf5e8] text-3xl">{p?.icon ?? "🌱"}</div><div className="min-w-0 flex-1"><h3 className="text-xs font-bold">{p?.name}</h3><p className="mt-1 text-[10px] text-slate-500">{line.pack} · {money(line.price)} each</p><div className="mt-2 flex items-center gap-3"><button onClick={() => changeQty(line.key, -1)} className="rounded-md border p-1"><Icon name="minus"/></button><span className="text-xs font-bold">{line.quantity}</span><button onClick={() => changeQty(line.key, 1)} className="rounded-md border p-1"><Icon name="plus"/></button><button onClick={() => removeLine(line.key)} className="ml-auto text-[10px] font-bold text-rose-600">Remove</button></div></div><strong className="text-xs">{money(line.price * line.quantity)}</strong></div>; })}
         </div>
-        {cart.length > 0 && <div className="border-t border-slate-200 p-5"><div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><strong>{money(subtotal)}</strong></div><p className="mt-2 text-[10px] text-slate-500">Delivery is calculated after you enter your county at checkout.</p><button onClick={() => { setCartOpen(false); setCheckoutOpen(true); }} className="mt-4 w-full rounded-xl bg-forest py-4 text-xs font-black text-white">Proceed to checkout</button><button onClick={() => setCartOpen(false)} className="mt-2 w-full py-2 text-xs font-bold text-slate-500">Continue shopping</button></div>}
+        {cart.length > 0 && <div className="border-t border-slate-200 p-5"><div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><strong>{money(subtotal)}</strong></div><p className="mt-2 text-[10px] text-slate-500">Delivery is calculated after you enter your county at checkout.</p><button onClick={() => { setCartOpen(false); setCheckoutOpen(true); }} className="mt-4 w-full rounded-xl bg-[#D97706] py-4 text-xs font-black text-white">Proceed to checkout</button><button onClick={() => setCartOpen(false)} className="mt-2 w-full py-2 text-xs font-bold text-slate-500">Continue shopping</button></div>}
       </aside>
     </div>}
 
@@ -286,6 +287,6 @@ export default function Storefront() {
       <p className="mt-3 text-[10px] leading-5 text-slate-500">This creates an order enquiry only. No payment is collected on this static website. M-Pesa payment instructions or invoice details will be confirmed by Mastercare through WhatsApp.</p>
     </div></div>}
 
-    {receipt && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-3"><div role="dialog" aria-modal="true" aria-label="Order summary receipt" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl"><div className="text-center"><span className="text-4xl">🧾</span><h2 className="mt-2 text-xl font-black">Order summary ready</h2><p className="mt-1 text-xs text-slate-500">Reference: <strong>{receipt.reference}</strong></p></div><div className="my-5 rounded-xl bg-slate-50 p-4"><div className="flex justify-between text-sm"><span>Estimated total</span><strong className="text-emerald-800">{money(receipt.total)}</strong></div><p className="mt-2 text-[10px] leading-5 text-slate-500">Your order details are ready to send to Mastercare. The team will confirm product availability, final delivery cost and payment instructions.</p></div><button onClick={() => { openWhatsApp(receipt.message); setReceipt(null); setCart([]); }} className="w-full rounded-xl bg-[#1fae62] py-4 text-xs font-black text-white">Confirm & send order via WhatsApp ↗</button><button onClick={() => setReceipt(null)} className="mt-2 w-full py-3 text-xs font-bold text-slate-500">Close receipt</button></div></div>}
+    {receipt && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-3"><div role="dialog" aria-modal="true" aria-label="Order summary receipt" className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl"><div className="text-center"><span className="text-4xl">🧾</span><h2 className="mt-2 text-xl font-black">Order summary ready</h2><p className="mt-1 text-xs text-slate-500">Reference: <strong>{receipt.reference}</strong></p></div><div className="my-5 rounded-xl bg-slate-50 p-4"><div className="flex justify-between text-sm"><span>Estimated total</span><strong className="text-emerald-800">{money(receipt.total)}</strong></div><p className="mt-2 text-[10px] leading-5 text-slate-500">Your order details are ready to send to Mastercare. The team will confirm product availability, final delivery cost and payment instructions.</p></div><button onClick={() => { openWhatsApp(receipt.message); setReceipt(null); setCart([]); }} className="w-full rounded-xl bg-[#14532D] py-4 text-xs font-black text-[#FACC15]">Confirm & send order via WhatsApp ↗</button><button onClick={() => setReceipt(null)} className="mt-2 w-full py-3 text-xs font-bold text-slate-500">Close receipt</button></div></div>}
   </main>;
 }
