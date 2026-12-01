@@ -1,47 +1,55 @@
 # Mastercare Online Shop
 
-A mobile-first e-commerce application for Mastercare's agrochemicals, seeds, fertilizers and farming equipment. It is built as a separate Next.js application so the existing root-level GitHub Pages website and `CNAME` remain untouched.
+A mobile-first Next.js e-commerce application for Mastercare's agrochemicals, seeds, fertilizers and farming equipment. It is separate from the root-level public website, so the existing `index.html` and `CNAME` remain untouched.
 
-## Included in this first implementation
+## Included
 
-- Responsive storefront, category filters, product search and sample catalogue cards.
-- Shopping bag with quantity controls and checkout form.
-- Kenya-wide delivery address capture (county, town and directions).
-- M-Pesa Daraja STK Push server route and callback receiver.
-- Supabase/PostgreSQL schema for products, profiles, orders and order lines, with row-level security policies.
-- PWA manifest and deployment/configuration notes.
-
-## Important before accepting real orders
-
-The visible catalogue in `app/page.tsx` is demonstration content. Verify every product, package size, price, image, stock quantity, product registration and label information with Mastercare before publishing. The current UI uses illustrative prices and does not yet calculate delivery fees; the checkout API charges the merchandise subtotal only. Configure delivery pricing and fulfilment rules before launch.
-
-The checkout endpoint requires the matching product IDs to exist in Supabase. Seed the verified product catalogue before testing checkout.
+- Responsive customer storefront, catalogue search/category filters, shopping bag and delivery checkout.
+- M-Pesa Daraja STK Push initiation and callback receiver.
+- Supabase schema for products, profiles, orders and order items.
+- Staff sign-in at `/admin`, product catalogue management and order fulfilment status workflow.
+- Server-side staff APIs validate the Supabase access token and the staff role on every request.
 
 ## Local setup
 
-1. Install Node.js 20.9 or newer.
-2. From this directory run `npm install`.
-3. Copy `.env.example` to `.env.local` and fill in the Supabase project URL, anon key, service-role key and Daraja credentials.
-4. Run `supabase/schema.sql` in the Supabase SQL editor.
-5. Insert the verified product catalogue into `public.products`.
-6. Set `MPESA_CALLBACK_URL` to the public HTTPS URL ending in `/api/mpesa/callback`.
-7. Start with `npm run dev`; verify checkout with Safaricom Daraja sandbox credentials before production.
+1. Install Node.js 20.9 or newer and run `npm install` from this directory.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase URL, anon key, service-role key and Daraja settings.
+3. Run `supabase/schema.sql` in the Supabase SQL editor.
+4. Create staff accounts in Supabase Authentication. New accounts receive the `customer` role by default.
+5. Promote trusted staff accounts in the Supabase SQL editor, replacing the email with the actual account email:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL');
+```
+
+6. Insert verified products into `public.products`; checkout deliberately checks product records and prices in the database, not browser-submitted prices.
+7. Run `npm run dev` and visit `/admin`.
+
+## Product catalogue
+
+The visible storefront entries are illustrative demo data and must be replaced with verified Mastercare product names, approved images, prices, stock and pack sizes before launch. Admin can create and edit database-backed products. Image upload/storage and switching the public catalogue to live database data remain follow-on work.
 
 ## M-Pesa setup
 
-Create a Safaricom Daraja app and configure the shortcode, consumer key/secret, passkey and callback URL. Start with `MPESA_ENV=sandbox`. Switch to `production` only after Safaricom production approval and end-to-end verification. Never expose the service-role key, consumer secret or passkey to browser code.
+Create a Safaricom Daraja app and configure shortcode, consumer key/secret, passkey and the public HTTPS callback URL ending in `/api/mpesa/callback`. Start with `MPESA_ENV=sandbox`. Switch to production only after Safaricom production approval and end-to-end verification. Never expose the service-role key, consumer secret or passkey to browser code.
 
-The callback handler matches the checkout request ID and checks the callback amount against the stored order total before marking it paid. For production, add a scheduled STK query/reconciliation process and operational monitoring; callback delivery alone should not be the only financial reconciliation control.
+The callback matches the STK checkout request ID and checks the received amount against the stored order total before marking it paid. Add STK query/reconciliation, operational monitoring and duplicate/late callback tests before launch.
+
+## Delivery
+
+Checkout captures county, town and directions, but delivery charges are not yet calculated; the first iteration stores delivery fee as zero. Configure zone-based rates and delivery SLAs before launch.
 
 ## Deployment
 
-Deploy the `shop/` directory as its own Next.js project on a Node-compatible host such as Vercel. Configure the environment variables in that host. Use a dedicated shop subdomain (for example, `shop.your-domain`) and leave the existing root website and `CNAME` unchanged. The existing GitHub Pages site cannot run Next.js server routes; M-Pesa checkout requires a deployed server runtime.
+Deploy the `shop/` directory as a separate Next.js project on a Node-compatible host (for example Vercel), configure all environment variables, and attach a shop subdomain. GitHub Pages alone cannot run Next.js server-side M-Pesa routes.
 
-## Launch checklist
+## Still required before production
 
-- Confirm official business contact details, brand assets, product catalogue, prices and stock.
-- Add secure staff authentication and a role-protected admin interface for catalogue and order operations.
-- Set delivery rates, counties/areas served, dispatch SLAs, returns and refund policies.
-- Complete Daraja production onboarding and test successful, cancelled, timed-out and duplicate callbacks.
-- Add order confirmation SMS/email, customer order tracking, inventory reservation and audit logs.
-- Review Kenyan consumer protection, data protection and applicable agrochemical product/advertising requirements.
+- Import verified product catalogue, stock and product images.
+- Add image storage/upload and make storefront render live database catalogue.
+- Configure delivery fees, dispatch and returns policy.
+- Add order confirmation SMS/email, customer order tracking, inventory reservation and stock decrement on confirmed payment.
+- Complete Safaricom production onboarding and test failed, cancelled, duplicate and late callbacks.
+- Review Kenyan consumer/data protection and applicable agrochemical product/advertising requirements.

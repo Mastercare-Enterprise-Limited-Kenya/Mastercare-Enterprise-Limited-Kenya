@@ -55,16 +55,38 @@ create table if not exists public.order_items (
 create index if not exists products_category_active_idx on public.products(category,active);
 create index if not exists orders_created_at_idx on public.orders(created_at desc);
 create index if not exists orders_status_idx on public.orders(order_status,payment_status);
+
 alter table public.profiles enable row level security;
 alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
+drop policy if exists "Public can read active products" on public.products;
 create policy "Public can read active products" on public.products for select using (active = true);
+drop policy if exists "Staff can manage products" on public.products;
 create policy "Staff can manage products" on public.products for all using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager'))) with check (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager')));
+drop policy if exists "Customers read own orders" on public.orders;
 create policy "Customers read own orders" on public.orders for select using (customer_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager','fulfilment')));
+drop policy if exists "Staff update orders" on public.orders;
 create policy "Staff update orders" on public.orders for update using (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager','fulfilment'))) with check (exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager','fulfilment')));
+drop policy if exists "Customers read own order items" on public.order_items;
 create policy "Customers read own order items" on public.order_items for select using (exists(select 1 from public.orders o where o.id=order_id and (o.customer_id=auth.uid() or exists(select 1 from public.profiles p where p.id=auth.uid() and p.role in ('admin','manager','fulfilment')))));
 
--- Example products are intentionally not seeded: load verified Mastercare stock,
--- product registration details, images and selling prices before launch.
+-- New auth accounts start as customers. A trusted administrator must promote staff
+-- roles manually using the Supabase SQL editor; users cannot self-assign staff roles.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+ insert into public.profiles(id,full_name,role)
+ values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),'customer')
+ on conflict(id) do nothing;
+ return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+-- Profile access is read-only for its owner; role changes are service/admin-operated.
+drop policy if exists "Users can read own profile" on public.profiles;
+create policy "Users can read own profile" on public.profiles for select using (id=auth.uid());
