@@ -177,36 +177,6 @@ export default function Storefront() {
   const selectCategory = (value: string) => { setCategory(value); setMobileMenu(false); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); };
 
   return <main className="min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
-    <div className="bg-[#052E16] px-4 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
-      Countrywide delivery in Kenya <span className="mx-2 text-lime-300">•</span> Genuine farm inputs <span className="mx-2 text-lime-300">•</span> Call / WhatsApp 0742 077 375
-    </div>
-    <section className="promo-marquee" aria-label="Featured agricultural product offers">
-      <div className="promo-marquee__track">
-        {[0, 1].map((copy) => (
-          <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
-            {([...products].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
-              const pack = product.packSizes[0];
-              const off = discount(pack.price, pack.originalPrice);
-              return (
-                <button
-                  className="promo-marquee__item"
-                  key={product.id}
-                  type="button"
-                  tabIndex={copy === 0 ? 0 : -1}
-                  onClick={() => setQuickView(product)}
-                  aria-label={`Quick view ${product.name}, ${money(pack.price)}, ${off}% off`}
-                >
-                  <span className="promo-marquee__icon" aria-hidden="true">{product.icon}</span>
-                  <span className="promo-marquee__name">{product.name}</span>
-                  <strong className="promo-marquee__price">{money(pack.price)}</strong>
-                  <span className="promo-marquee__deal">{off >= 15 ? `${off}% OFF · HOT DEAL` : `${off}% OFF`}</span>
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </section>
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 sm:px-6 md:flex-nowrap md:gap-3 md:py-3 lg:gap-7">
         <a href="#home" className="flex min-w-0 shrink items-center rounded-xl bg-white/95 px-2 py-1.5 shadow-sm ring-1 ring-[#FACC15]/40" aria-label="Mastercare Enterprises Limited Kenya home">
@@ -236,36 +206,31 @@ export default function Storefront() {
       {mobileMenu && <div className="grid grid-cols-2 gap-2 border-t border-slate-100 bg-white p-3 md:hidden">{navCategories.map((item) => <button key={item} onClick={() => selectCategory(item)} className="rounded-lg bg-slate-50 px-3 py-3 text-left text-xs font-bold">{item}</button>)}</div>}
     </header>
 
-    <section id="home" className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-6">
-      <div className="grid gap-3 lg:grid-cols-[245px_1fr]">
-        <aside className="hidden rounded-2xl border border-[#CA8A04]/30 bg-[#14532D] p-4 text-white shadow-sm lg:block">
-          <h2 className="mb-3 text-xs font-black uppercase tracking-widest text-[#FACC15]">Shop by category</h2>
-          {categories.map((c) => <button key={c} onClick={() => selectCategory(c)} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold text-white/90 transition hover:bg-[#166534] hover:text-[#FACC15]"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#FACC15] to-[#CA8A04] text-[#14532D]"><Icon name={categoryIcon(c)} className="h-4 w-4"/></span>{c}<span className="ml-auto text-slate-300">›</span></button>)}
-          <div className="mt-4 rounded-xl bg-[#f1f7eb] p-4"><p className="text-xs font-extrabold text-forest">Need help choosing?</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Tell our team your crop and challenge for product information.</p><a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-black text-emerald-800">Chat with us →</a></div>
-        </aside>
-        <div className="hero-panel relative flex min-h-[310px] flex-col justify-between overflow-hidden rounded-2xl bg-[#174d34] p-6 text-white sm:min-h-[360px] sm:p-10 lg:min-h-[410px]">
-          <div className="hero-orb absolute -right-10 -top-24 h-80 w-80 rounded-full border-[40px] border-white/5 sm:h-[460px] sm:w-[460px]" />
-          <div className="relative z-10 max-w-xl">
-            <span className="inline-flex rounded-full border border-lime-200/30 bg-lime-200/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.2em] text-lime-200">Planting season picks · Kenya</span>
-            <h1 className="mt-5 max-w-lg text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Plant with confidence.<br/><span className="text-lime-300">Grow with Mastercare.</span></h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">Explore crop protection, plant nutrition, certified seeds and practical farm equipment. Ask us about seasonal bundles and bulk agrovet orders.</p>
-            <button onClick={() => selectCategory("All Products")} className="mt-6 rounded-xl bg-lime-300 px-6 py-3.5 text-base font-bold text-forest shadow-lg transition hover:bg-white">Shop all products <span className="ml-2">→</span></button>
+    <section className="promo-marquee" aria-label="Featured agricultural product offers">
+      <div className="promo-marquee__track">
+        {[0, 1].map((copy) => (
+          <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
+            {([...products].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
+              const pack = product.packSizes[0];
+              const off = discount(pack.price, pack.originalPrice);
+              return (
+                <button
+                  className="promo-marquee__item"
+                  key={product.id}
+                  type="button"
+                  tabIndex={copy === 0 ? 0 : -1}
+                  onClick={() => setQuickView(product)}
+                  aria-label={`Quick view ${product.name}, ${money(pack.price)}, ${off}% off`}
+                >
+                  <span className="promo-marquee__icon" aria-hidden="true">{product.icon}</span>
+                  <span className="promo-marquee__name">{product.name}</span>
+                  <strong className="promo-marquee__price">{money(pack.price)}</strong>
+                  <span className="promo-marquee__deal">{off >= 15 ? `${off}% OFF · HOT DEAL` : `${off}% OFF`}</span>
+                </button>
+              );
+            })}
           </div>
-          <div className="relative z-10 mt-7 flex flex-wrap gap-2 text-[10px] font-semibold text-white/90 sm:gap-3">
-            <span className="rounded-full bg-white/10 px-3 py-2">✓ Quality-focused sourcing</span><span className="rounded-full bg-white/10 px-3 py-2">✓ Kenya-wide delivery options</span><span className="rounded-full bg-white/10 px-3 py-2">✓ Helpful product guidance</span>
-          </div>
-          <div className="absolute bottom-12 right-12 hidden rotate-[-9deg] text-[145px] opacity-20 xl:block">🌾</div>
-        </div>
-      </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-        {[["shield","Genuine inputs","Ask for product and batch details"],["truck","Delivery across Kenya","Courier and local delivery options"],["sprout","Farm support","Speak to our team before ordering"]].map(([icon,title,sub]) => <div key={title} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:gap-3 sm:p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#14532D] to-[#CA8A04] text-[#FACC15]"><Icon name={icon as "shield" | "truck" | "sprout"} className="h-[22px] w-[22px]"/></span><span className="min-w-0"><strong className="block text-[10px] font-extrabold text-slate-800 sm:text-xs">{title}</strong><small className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">{sub}</small></span></div>)}
-      </div>
-    </section>
-
-    <section id="deals" className="mx-auto mt-8 max-w-[1440px] px-3 sm:px-6">
-      <div className="flex items-center justify-between rounded-2xl border border-[#FDE68A] bg-gradient-to-r from-[#FEF08A] via-[#FACC15] to-[#FDE68A] px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-3"><span className="text-2xl">⚡</span><div><h2 className="text-base font-black text-[#874b00] sm:text-lg">Farm input deals</h2><p className="text-xs text-[#9b6b2b] sm:text-sm">Selected offers · Prices are indicative and subject to confirmation</p></div></div>
-        <button onClick={() => { setSort("low"); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-lg bg-[#14532D] px-3 py-2 text-[10px] font-black text-[#FACC15] sm:px-4">Explore deals</button>
+        ))}
       </div>
     </section>
 
