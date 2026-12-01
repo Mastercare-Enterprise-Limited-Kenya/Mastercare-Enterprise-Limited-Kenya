@@ -18,7 +18,9 @@ const money=(n:number)=>new Intl.NumberFormat("en-KE",{style:"currency",currency
 type CartItem={product:Product;qty:number};
 
 export default function Home(){
- const [catalog,setCatalog]=useState<Product[]>(products);\n useEffect(()=>{fetch("/api/products").then(r=>r.ok?r.json():null).then(d=>{if(d?.products?.length)setCatalog(d.products.map((p: any)=>({...p,price:Number(p.price_kes),icon:p.category==="Seeds"?"🌱":p.category==="Fertilizers"?"🌾":p.category==="Equipment"?"🧰":"🛡️"})))}).catch(()=>{});},[]);\n const [category,setCategory]=useState("All products");
+ const [catalog,setCatalog]=useState<Product[]>(products);
+ useEffect(()=>{fetch("/api/products").then(r=>r.ok?r.json():null).then(d=>{if(d?.products?.length)setCatalog(d.products.map((p: any)=>({...p,price:Number(p.price_kes),icon:p.category==="Seeds"?"🌱":p.category==="Fertilizers"?"🌾":p.category==="Equipment"?"🧰":"🛡️"})))}).catch(()=>{});},[]);
+ const [category,setCategory]=useState("All products");
  const [search,setSearch]=useState("");
  const [cart,setCart]=useState<CartItem[]>([]);
  const [cartOpen,setCartOpen]=useState(false);
