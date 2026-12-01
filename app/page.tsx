@@ -164,7 +164,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="contact" className="bg-forest py-20 text-white md:py-24">
+      <section id="contact" className="scroll-mt-6 bg-forest py-20 text-white md:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-[1fr_.8fr] md:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-lime">Get in touch</p>
@@ -173,8 +173,25 @@ export default function Home() {
           </div>
           <div className="rounded-3xl border border-white/15 bg-white/5 p-8">
             <p className="text-lg font-semibold">Contact details</p>
-            <p className="mt-3 text-sm leading-7 text-white/65">We’ll add the company’s verified phone number, WhatsApp contact, email address and business location here before launch.</p>
-            <div className="mt-6 rounded-xl bg-lime/10 px-4 py-3 text-sm text-lime">Business contact details to be confirmed</div>
+            <p className="mt-3 text-sm leading-7 text-white/65">Our contact information is being confirmed. Please check back shortly for verified ways to reach our team.</p>
+            <dl className="mt-6 space-y-4 text-sm">
+              <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
+                <dt className="text-white/60">Phone</dt>
+                <dd className="font-semibold text-white">To be confirmed</dd>
+              </div>
+              <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
+                <dt className="text-white/60">WhatsApp</dt>
+                <dd className="font-semibold text-white">To be confirmed</dd>
+              </div>
+              <div className="flex flex-col gap-1 border-b border-white/10 pb-3 sm:flex-row sm:justify-between">
+                <dt className="text-white/60">Email</dt>
+                <dd className="font-semibold text-white">To be confirmed</dd>
+              </div>
+              <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
+                <dt className="text-white/60">Business location</dt>
+                <dd className="font-semibold text-white">To be confirmed</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
