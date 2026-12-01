@@ -72,7 +72,7 @@ export const products: FarmProduct[] = [
   },
   {
     id: "insect-001", name: "Aphid & Whitefly Control", brand: "CropCare", category: "Insecticides",
-    activeIngredient: "Acetamiprid  з g/L", crops: ["Tomatoes", "Potatoes", "Tea", "Horticulture"],
+    activeIngredient: "Acetamiprid", crops: ["Tomatoes", "Potatoes", "Tea", "Horticulture"],
     targets: ["Aphids", "Whiteflies", "Selected sucking pests"],
     packSizes: [{ label: "100ml", price: 540, originalPrice: 650 }, { label: "500ml", price: 2350, originalPrice: 2750 }],
     stock: "In stock", rating: 4.7, reviews: 42, icon: "🐞",
@@ -83,7 +83,7 @@ export const products: FarmProduct[] = [
   },
   {
     id: "insect-002", name: "Caterpillar Management", brand: "HarvestPro", category: "Insecticides",
-    activeIngredient: "Emamectin benzoate ுள்ள g/L", crops: ["Maize", "Tomatoes", "Horticulture"],
+    activeIngredient: "Emamectin benzoate", crops: ["Maize", "Tomatoes", "Horticulture"],
     targets: ["Fall armyworm", "Leaf-feeding caterpillars"],
     packSizes: [{ label: "100g", price: 480, originalPrice: 590 }, { label: "500g", price: 2150, originalPrice: 2490 }],
     stock: "Low stock", rating: 4.5, reviews: 29, icon: "🐛",
