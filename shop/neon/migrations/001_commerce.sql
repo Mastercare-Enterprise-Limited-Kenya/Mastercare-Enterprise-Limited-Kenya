@@ -113,3 +113,6 @@ begin
 end;
 $$;
 revoke all on function public.cancel_commerce_order(uuid,text,text) from public;
+
+-- Product pack sizes / variants with their own pricing (shared stock ledger).
+alter table public.products add column if not exists variants jsonb not null default '[]'::jsonb;
