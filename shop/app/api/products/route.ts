@@ -4,7 +4,7 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function GET(req:Request) {
   try {
-    const params:unknown[]=[]; let where="status='published' AND (published_at IS NULL OR published_at<=now())";
+    const params:any[]=[]; let where="status='published' AND (published_at IS NULL OR published_at<=now())";
     const search=new URL(req.url).searchParams;
     const category=search.get("category")?.trim(), q=search.get("q")?.trim();
     if(category){params.push(category);where+=" AND category=$"+params.length;}
