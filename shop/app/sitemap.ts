@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getDb } from "@/lib/neon";
 import { publicShopOrigin } from "@/lib/product-slug";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
