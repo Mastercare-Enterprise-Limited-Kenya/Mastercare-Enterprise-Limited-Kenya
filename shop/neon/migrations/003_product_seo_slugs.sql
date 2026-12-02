@@ -30,9 +30,31 @@ $$;
 create or replace function public.enforce_product_slug()
 returns trigger language plpgsql set search_path = public, pg_temp as $$
 begin
-  if tg_op = 'INSERT' or new.name is distinct from old.name or new.slug is distinct from old.slug
-     or new.slug is null or new.slug !~ '^[a-z0-9]+(-[a-z0-9]+)*$' then
-    new.slug := public.generate_unique_product_slug(new.name, case when tg_op = 'UPDATE' then new.id else null end);
+  if tg_op = 'INSERT' then
+    new.slug := public.generate_unique_product_slug(new.name, null);
+  elsif new.name is distinct from old.name or new.slug is distinct from old.slug
+     or new.slug is null or new.slug !~ '^[a-z0-9]+(-[a-z0-9]+)*
+$$;
+drop trigger if exists products_enforce_slug on public.products;
+create trigger products_enforce_slug before insert or update of name, slug on public.products
+for each row execute function public.enforce_product_slug();
+create or replace function public.remember_previous_product_slug()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if old.slug is distinct from new.slug and old.slug is not null and old.slug <> '' then
+    insert into public.slug_history(previous_slug, product_id) values (old.slug, new.id)
+    on conflict (previous_slug) do nothing;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists products_remember_previous_slug on public.products;
+create trigger products_remember_previous_slug after update of slug on public.products
+for each row execute function public.remember_previous_product_slug();
+-- Backfill: BEFORE trigger assigns a clean slug; AFTER trigger stores the old URL.
+update public.products set slug = null;
+ then
+    new.slug := public.generate_unique_product_slug(new.name, new.id);
   end if;
   return new;
 end;
