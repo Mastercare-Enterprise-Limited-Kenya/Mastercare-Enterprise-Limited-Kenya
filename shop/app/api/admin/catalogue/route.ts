@@ -49,7 +49,7 @@ export async function GET(req:Request) {
     const pool=getNeonPool();
     const {rows}=await pool.query("SELECT * FROM public.products ORDER BY updated_at DESC");
     const categories=await pool.query("SELECT id,name,slug,description,sort_order,is_active FROM public.product_categories WHERE is_active=true ORDER BY sort_order,name");
-    return NextResponse.json({products:rows,categories:categories.rows});
+    return NextResponse.json({products:rows.map(p=>({...p,active:p.status==="published"})),categories:categories.rows});
   } catch (e) {
     console.error("Catalogue load failed",e);
     return NextResponse.json({error:"Could not load the Neon product catalogue. Check DATABASE_URL and apply the commerce migration."},{status:503});
