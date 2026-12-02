@@ -4,7 +4,7 @@ import type {FormEvent} from "react";
 import {createClient} from "@supabase/supabase-js";
 import type {SupabaseClient} from "@supabase/supabase-js";
 
-type Product={id:string;name:string;category:string;price_kes:number;stock_quantity:number;unit:string;active?:boolean;status?:string;description:string;slug:string};
+type Product={id:string;name:string;category:string;price_kes:number;stock_quantity:number;unit:string;active:boolean;status?:string;description:string;slug:string};
 type Order={id:string;order_number:number;customer_name:string;customer_phone:string;delivery_county:string;delivery_town:string;delivery_address:string;total_kes:number;payment_status:string;order_status:string;created_at:string;order_items:{product_name:string;quantity:number;line_total_kes:number}[]};
 const fmt=(n:number)=>new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(n);
 let client:SupabaseClient|undefined;
