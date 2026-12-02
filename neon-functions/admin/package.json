@@ -6,5 +6,8 @@
     "@imagekit/next": "^2.1.0",
     "@neondatabase/serverless": "^1.0.2",
     "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
   }
 }
