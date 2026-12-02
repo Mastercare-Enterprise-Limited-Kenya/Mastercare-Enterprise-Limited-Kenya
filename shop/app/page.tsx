@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 type Product = [string,string,string,string,string,string];
 type LivePromotion={id:string;headline:string;description:string;code?:string|null;banner_image_url?:string|null};
 type LiveProduct={id:string;name:string;category:string;brand?:string;short_description?:string;description?:string;price_kes:number;compare_at_price_kes?:number|null;stock_quantity:number;track_inventory:boolean;unit:string;images?:{url:string;thumbnailUrl?:string}[];is_featured?:boolean};
