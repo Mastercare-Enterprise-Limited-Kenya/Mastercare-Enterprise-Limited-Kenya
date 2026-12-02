@@ -243,7 +243,7 @@ export default function Storefront() {
       <div className="promo-marquee__track">
         {[0, 1].map((copy) => (
           <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
-            {([...products].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
+            {([...catalogueProducts].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
               const pack = product.packSizes[0];
               const off = discount(pack.price, pack.originalPrice);
               return (
