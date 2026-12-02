@@ -1,0 +1,10 @@
+{
+  "name": "mastercare-admin-function",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@imagekit/next": "^2.1.0",
+    "@neondatabase/serverless": "^1.0.2",
+    "jose": "^6.0.0"
+  }
+}
