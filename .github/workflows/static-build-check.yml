@@ -39,4 +39,5 @@ jobs:
           test -f ./out/index.html
           test -f ./out/CNAME
           test -f ./out/admin/index.html
+          test -f ./out/track/index.html
           echo "Static storefront and admin exports are valid."

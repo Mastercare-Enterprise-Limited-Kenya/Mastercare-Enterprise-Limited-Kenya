@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
-const API_URL = (process.env.NEXT_PUBLIC_ADMIN_API_URL || "").replace(/\\/$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_ADMIN_API_URL || "").replace(/\/$/, "");
 type TrackingResult = {
   order: {
     order_number: number;
@@ -26,7 +26,7 @@ type TrackingResult = {
 };
 
 const steps = ["approved", "processing", "packed", "dispatched", "delivered"];
-const title = (value: string) => value.replaceAll("_", " ").replace(/\\b\\w/g, c => c.toUpperCase());
+const title = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
 const money = (value: number) => new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES", maximumFractionDigits: 0 }).format(Number(value || 0));
 
 export default function TrackOrderPage() {

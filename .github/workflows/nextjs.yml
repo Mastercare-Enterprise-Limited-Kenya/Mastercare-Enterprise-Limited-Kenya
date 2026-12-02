@@ -42,6 +42,7 @@ jobs:
           test -f ./out/CNAME
           test -f ./out/admin/index.html
           test -f ./out/track/index.html
+          test -f ./out/track/index.html
           echo "Static export verified:"
           find ./out -maxdepth 2 -type f | sort | head -100
       - name: Upload Pages artifact

@@ -68,9 +68,9 @@ async function trackOrder(request) {
   try {
     const body = await request.json();
     const numericOrderNumber = Number(String(body?.orderNumber || "").trim().replace(/^MCE-/i, ""));
-    const digits = String(body?.phone || "").replace(/\\D/g, "");
+    const digits = String(body?.phone || "").replace(/[^0-9]/g, "");
     const normalizedPhone = digits.startsWith("254") ? "0" + digits.slice(3) : digits.length === 9 ? "0" + digits : digits;
-    if (!Number.isSafeInteger(numericOrderNumber) || numericOrderNumber < 1 || !/^0[17]\\d{8}$/.test(normalizedPhone)) {
+    if (!Number.isSafeInteger(numericOrderNumber) || numericOrderNumber < 1 || !/^0[17]\d{8}$/.test(normalizedPhone)) {
       return error("Enter a valid order number and Kenyan phone number.", 400);
     }
     const rows = await db`
@@ -80,7 +80,7 @@ async function trackOrder(request) {
         case when p.digits like '254%' then '0'||substr(p.digits,4)
              when length(p.digits)=9 then '0'||p.digits else p.digits end as phone_match
       from public.orders o
-      cross join lateral (select regexp_replace(o.customer_phone, '\\D', '', 'g') as digits) p
+      cross join lateral (select regexp_replace(o.customer_phone, '[^0-9]', '', 'g') as digits) p
       where o.order_number=${numericOrderNumber}
       limit 1
     `;
