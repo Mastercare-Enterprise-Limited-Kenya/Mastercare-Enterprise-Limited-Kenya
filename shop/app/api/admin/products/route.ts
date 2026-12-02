@@ -38,6 +38,7 @@ export async function PATCH(req: Request) {
     const b = await req.json(); if (!b.id) return NextResponse.json({ error: "Product ID is required." }, { status: 400 });
     const invalid = validate(b); if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
     const images = Array.isArray(b.images) ? b.images.filter((x: unknown) => typeof x === "string" && x.startsWith("https://")).slice(0, 12) : [];
+    const variants = Array.isArray(b.variants) ? b.variants.filter((v: any) => v.label?.trim() && Number.isSafeInteger(Number(v.price_kes)) && Number(v.price_kes) >= 0).slice(0, 20).map((v: any) => ({ label: String(v.label).trim(), price_kes: Number(v.price_kes), compare_at_price_kes: v.compare_at_price_kes === "" || v.compare_at_price_kes == null ? null : Number(v.compare_at_price_kes) })) : [];
     const rows: any = await getDb()`update public.products set name=${b.name.trim()},sku=${b.sku?.trim()||null},brand=${b.brand?.trim()||""},category=${b.category},
       short_description=${b.short_description||""},description=${b.description||""},price_kes=${Number(b.price_kes)},
       compare_at_price_kes=${b.compare_at_price_kes===""||b.compare_at_price_kes==null?null:Number(b.compare_at_price_kes)},
