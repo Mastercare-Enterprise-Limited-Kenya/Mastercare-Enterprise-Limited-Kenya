@@ -1,55 +1,53 @@
-# Mastercare Online Shop
+# Mastercare Commerce Admin
 
-A mobile-first Next.js e-commerce application for Mastercare's agrochemicals, seeds, fertilizers and farming equipment. It is separate from the root-level public website, so the existing `index.html` and `CNAME` remain untouched.
+A separate Next.js application for Mastercare's staff commerce workspace and customer order tracking. The public company website remains a static GitHub Pages site; this app provides the server-side APIs required for the live catalogue, secure media uploads and order workflow.
 
-## Included
+## Features
 
-- Responsive customer storefront, live database-backed catalogue with fallback demo items, search/category filters, shopping bag and delivery checkout.
-- M-Pesa Daraja STK Push initiation and callback receiver.
-- Supabase schema for products, profiles, orders and order items.
-- Staff sign-in at `/admin`, product catalogue management and order fulfilment status workflow.
-- Server-side staff APIs validate the Supabase access token and the staff role on every request.
+- Staff workspace at `/admin` with overview, product catalogue, pricing and order management.
+- Product records in Neon Postgres: SKU, brand, category, short and full descriptions, pack-size variants, selling and compare-at prices, cost price, inventory, low-stock threshold, featured status, SEO fields, tags and draft/published/archived state.
+- ImageKit signed uploads. The ImageKit private key is only used server-side.
+- Public published-product API at `/api/products`.
+- Order submission revalidates published products, pack-size prices and stock in Neon. Order header, line items and initial event are created atomically.
+- Staff order approval/rejection, stock reservation on approval, fulfilment stages, courier/tracking details, cancellation and stock release, and an order-event audit trail.
+- Customer tracking page at `/track`, requiring both order number and the full checkout phone number.
+- Existing Supabase staff sign-in is retained to preserve current staff accounts and roles. This commerce workflow does not require M-Pesa.
 
-## Local setup
+## Local development
 
-1. Install Node.js 20.9 or newer and run `npm install` from this directory.
-2. Copy `.env.example` to `.env.local` and fill in the Supabase URL, anon key, service-role key and Daraja settings.
-3. Run `supabase/schema.sql` in the Supabase SQL editor.
-4. Create staff accounts in Supabase Authentication. New accounts receive the `customer` role by default.
-5. Promote trusted staff accounts in the Supabase SQL editor, replacing the email with the actual account email:
+1. Install Node.js 20.9+ and run `npm install` in this directory.
+2. Copy `.env.example` to `.env.local` and configure the required server values.
+3. Apply `neon/migrations/001_commerce.sql` to the intended Neon database branch.
+4. Ensure staff users already exist in Supabase Auth and their `profiles.role` is `admin`, `manager`, or `fulfilment`.
+5. Run `npm run dev` and open `http://localhost:3000/admin`.
 
-```sql
-update public.profiles
-set role = 'admin'
-where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL');
-```
+## Environment
 
-6. Insert verified products into `public.products`; checkout deliberately checks product records and prices in the database, not browser-submitted prices.
-7. Run `npm run dev` and visit `/admin`.
+- `DATABASE_URL`: Neon pooled connection string for this app's target branch.
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: existing staff identity provider. The service-role key must remain server-only.
+- `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`: ImageKit upload configuration. The private key must remain server-only.
+- `PUBLIC_SITE_ORIGIN`: exact origin of the public static website, used for API CORS.
 
-## Product catalogue
+## Product publishing and public website
 
-The visible storefront entries are illustrative demo data and must be replaced with verified Mastercare product names, approved images, prices, stock and pack sizes before launch. Admin can create and edit database-backed products. Image upload/storage and switching the public catalogue to live database data remain follow-on work.
+Only products with status `published` are returned from `/api/products`. The root-level static storefront fetches that API when built with `NEXT_PUBLIC_SHOP_API_URL`. Set this GitHub Actions repository variable to the deployed shop origin and rebuild the static site after the shop API is available. If it is unset, the static site keeps its bundled fallback catalogue; it will not publish Neon products to the live site.
 
-## M-Pesa setup
+## Production rollout
 
-Create a Safaricom Daraja app and configure shortcode, consumer key/secret, passkey and the public HTTPS callback URL ending in `/api/mpesa/callback`. Start with `MPESA_ENV=sandbox`. Switch to production only after Safaricom production approval and end-to-end verification. Never expose the service-role key, consumer secret or passkey to browser code.
+The public website is hosted on GitHub Pages and cannot run Next.js API routes. Deploy this `shop/` directory as a separate Node-capable Next.js application (for example, a Vercel project with Root Directory set to `shop`), then:
 
-The callback calls an atomic database function that matches the STK checkout request ID, checks the amount and receipt, locks stock rows, decrements stock on successful payment and treats duplicate callbacks idempotently. If stock is insufficient or payment data mismatches, the order is flagged for manual review. Add STK query/reconciliation, operational monitoring and duplicate/late callback tests before launch.
+1. Configure the environment variables above in the shop host.
+2. Apply `neon/migrations/001_commerce.sql` to the production Neon branch. The migration is additive and creates commerce tables and functions.
+3. Confirm existing staff profiles have the correct roles and test sign-in.
+4. Set the root website's GitHub Actions variable `NEXT_PUBLIC_SHOP_API_URL` to the deployed shop origin, then rebuild the static site.
+5. Publish a test product and confirm it appears on the public website; place a test order, approve/reject it, and verify tracking and stock movements before launch.
 
-## Delivery
+The preview migration has been applied only to the dedicated Neon preview branch. Do not point the production app at that preview database. Production deployment and production database migration must be completed deliberately after review.
 
-Checkout captures county, town and directions, but delivery charges are not yet calculated; the first iteration stores delivery fee as zero. Configure zone-based rates and delivery SLAs before launch.
+## Delivery and payment
 
-## Deployment
+The initial order total is the product subtotal. Delivery fees are confirmed by staff before approval; no delivery charge is guessed. Payment preference is captured for staff review. No new payment-gateway integration is part of this workflow.
 
-Deploy the `shop/` directory as a separate Next.js project on a Node-compatible host (for example Vercel), configure all environment variables, and attach a shop subdomain. GitHub Pages alone cannot run Next.js server-side M-Pesa routes.
+## Security notes
 
-## Still required before production
-
-- Import verified product catalogue, stock and product images.
-- Add image storage/upload and make storefront render live database catalogue.
-- Configure delivery fees, dispatch and returns policy.
-- Add order confirmation SMS/email, customer order tracking, inventory reservation and stock decrement on confirmed payment.
-- Complete Safaricom production onboarding and test failed, cancelled, duplicate and late callbacks.
-- Review Kenyan consumer/data protection and applicable agrochemical product/advertising requirements.
+Staff API routes verify the Supabase access token and allowed staff role on every request. Public tracking requires a full normalized phone-number match. Public catalogue and order endpoints expose only published catalogue fields and customer-safe tracking details. Keep all database, Supabase service-role and ImageKit private credentials in server-side environment variables.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { categories, cropTypes, formatKES, products, type FarmProduct } from "@/data/products";
+import { categories, cropTypes, formatKES, products as seedProducts, type FarmProduct } from "@/data/products";
 
 type CartLine = { key: string; productId: string; pack: string; price: number; quantity: number };
 type PaymentMethod = "M-Pesa Paybill/Till" | "Pay on Delivery" | "Proforma Invoice";
@@ -54,7 +54,7 @@ function ProductArt({ product, large = false }: { product: FarmProduct; large?: 
   return <div className={`relative flex ${large ? "h-64" : "h-48"} items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${tones[product.category]}`}>
     <div className="absolute -right-7 -top-8 h-36 w-36 rounded-full border border-white/80" />
     <div className="absolute -bottom-12 -left-5 h-40 w-40 rounded-full border border-white/70" />
-    <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>
+    {product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="relative h-full w-full object-contain p-5" loading="lazy"/> : <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>}
     <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-forest">Mastercare Select</span>
   </div>;
 }
@@ -92,6 +92,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
 }
 
 export default function Storefront() {
+  const [catalogueProducts, setCatalogueProducts] = useState<FarmProduct[]>(seedProducts);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All Products");
   const [crop, setCrop] = useState("All Crops");
@@ -103,8 +104,29 @@ export default function Storefront() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [quickView, setQuickView] = useState<FarmProduct | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [customer, setCustomer] = useState({ name: "", phone: "", county: "", town: "", payment: "M-Pesa Paybill/Till" as PaymentMethod, notes: "" });
+  const [customer, setCustomer] = useState({ name: "", phone: "", county: "", town: "", address: "", payment: "M-Pesa Paybill/Till" as PaymentMethod, notes: "" });
   const [receipt, setReceipt] = useState<{ reference: string; message: string; total: number } | null>(null);
+
+  useEffect(() => {
+    const endpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
+    if (!endpoint) return;
+    fetch(endpoint.replace(/\/$/, "") + "/api/products")
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Catalogue unavailable")))
+      .then((data) => {
+        if (!Array.isArray(data.products)) return;
+        const live: FarmProduct[] = data.products.map((p: any) => ({
+          id: p.id, name: p.name, brand: p.brand || "Mastercare", category: categories.includes(p.category as any) ? p.category : "Herbicides",
+          activeIngredient: p.short_description || "", crops: Array.isArray(p.tags) ? p.tags : [], targets: [],
+          packSizes: Array.isArray(p.variants) && p.variants.length ? p.variants.map((v: any) => ({ label: v.label, price: Number(v.price_kes), originalPrice: Number(v.compare_at_price_kes || v.price_kes) })) : [{ label: p.unit || "piece", price: Number(p.price_kes), originalPrice: Number(p.compare_at_price_kes || p.price_kes) }],
+          stock: Number(p.stock_quantity) > 5 ? "In stock" : Number(p.stock_quantity) > 0 ? "Low stock" : "Enquire",
+          rating: 5, reviews: 0, icon: "🌱", imageUrl: p.image_url || (Array.isArray(p.images) ? (typeof p.images[0] === "string" ? p.images[0] : p.images[0]?.url) : "") || "",
+          description: p.description || p.short_description || "", dosage: "Follow the approved product label supplied with the product.",
+          safety: "Follow manufacturer safety directions and use the specified protective equipment.",
+          compliance: "Verify current Kenyan registration and the approved product label before purchase or use."
+        }));
+        setCatalogueProducts(live);
+      }).catch(() => { /* Keep the fallback catalogue if the API is temporarily unavailable. */ });
+  }, []);
 
   useEffect(() => {
     try {
@@ -118,7 +140,7 @@ export default function Storefront() {
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    const list = products.filter((p) => {
+    const list = catalogueProducts.filter((p) => {
       const searchable = [p.name, p.brand, p.activeIngredient, p.category, ...p.crops, ...p.targets].join(" ").toLowerCase();
       return (!term || searchable.includes(term))
         && (category === "All Products" || p.category === category)
@@ -128,12 +150,12 @@ export default function Storefront() {
     if (sort === "low") list.sort((a, b) => Math.min(...a.packSizes.map((p) => p.price)) - Math.min(...b.packSizes.map((p) => p.price)));
     if (sort === "high") list.sort((a, b) => Math.max(...b.packSizes.map((p) => p.price)) - Math.max(...a.packSizes.map((p) => p.price)));
     return list;
-  }, [query, category, crop, maxPrice, sort]);
+  }, [catalogueProducts, query, category, crop, maxPrice, sort]);
 
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = cart.reduce((sum, line) => sum + line.price * line.quantity, 0);
-  const deliveryFee = /nairobi|kiambu|murang'a|muranga|nyeri|kirinyaga|nyandarua|embu|tharaka/i.test(customer.county) ? 250 : 650;
-  const cartProduct = (line: CartLine) => products.find((p) => p.id === line.productId);
+  const deliveryFee = 0;
+  const cartProduct = (line: CartLine) => catalogueProducts.find((p) => p.id === line.productId);
   const addToCart = (product: FarmProduct) => {
     const pack = product.packSizes.find((p) => p.label === (selectedPacks[product.id] ?? product.packSizes[0].label)) ?? product.packSizes[0];
     const key = product.id + "::" + pack.label;
@@ -147,21 +169,31 @@ export default function Storefront() {
   const changeQty = (key: string, delta: number) => setCart((current) => current.map((line) => line.key === key ? { ...line, quantity: Math.max(1, line.quantity + delta) } : line));
   const removeLine = (key: string) => setCart((current) => current.filter((line) => line.key !== key));
 
-  const prepareOrder = () => {
-    const reference = "MCE-" + new Date().toISOString().slice(2, 10).replaceAll("-", "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  const prepareOrder = async () => {
+    let reference = "MCE-" + new Date().toISOString().slice(2, 10).replaceAll("-", "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
     const fee = deliveryFee;
     const total = subtotal + fee;
     const items = cart.map((line) => {
       const p = cartProduct(line);
       return `• ${p?.name ?? line.productId} (${line.pack}) × ${line.quantity} — ${money(line.price * line.quantity)}`;
     }).join("\n");
+    const apiEndpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
+    if (apiEndpoint) {
+      try {
+        const response = await fetch(apiEndpoint.replace(/\/$/, "") + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: { name: customer.name, phone: customer.phone, county: customer.county, town: customer.town, address: customer.address, payment: customer.payment, notes: customer.notes }, items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity, variantLabel: line.pack })) }) });
+        const result = await response.json();
+        if (!response.ok) { alert(result.error || "We could not save your order. Please try again."); return; }
+        reference = "MCE-" + result.orderNumber;
+      } catch { alert("The order service is temporarily unavailable. Please contact Mastercare on WhatsApp."); return; }
+    }
     const message = [
-      "Hello Mastercare Enterprises Limited Kenya, I would like to place this order:",
+      "Hello Mastercare Enterprises Limited Kenya, I would like to confirm this order request:",
       `Order reference: ${reference}`,
+      apiEndpoint ? `Track order: ${apiEndpoint.replace(/\/$/, "")}/track` : "",
       items,
-      `Subtotal: ${money(subtotal)}`,
-      `Delivery (${customer.county}): ${money(fee)}`,
-      `TOTAL: ${money(total)}`,
+
+      `Delivery charge: To be confirmed by Mastercare (${customer.county})`,
+      `Items subtotal: ${money(subtotal)} — delivery confirmed separately`,
       `Customer: ${customer.name}`,
       `Phone: ${customer.phone}`,
       `Delivery location: ${customer.town}, ${customer.county}`,
@@ -212,7 +244,7 @@ export default function Storefront() {
       <div className="promo-marquee__track">
         {[0, 1].map((copy) => (
           <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
-            {([...products].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
+            {([...catalogueProducts].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
               const pack = product.packSizes[0];
               const off = discount(pack.price, pack.originalPrice);
               return (
@@ -241,7 +273,7 @@ export default function Storefront() {
         <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Browse the range</p><h2 className="mt-1 text-xl font-black text-[#14532D] sm:text-2xl">Shop by Category</h2><p className="mt-1 text-xs text-slate-500">Find the right farm essentials for every growing season.</p></div><span className="hidden text-xs font-semibold text-slate-400 sm:block">6 specialist departments</span></div>
         <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
           {categories.map((item) => {
-            const count = products.filter((p) => p.category === item).length;
+            const count = catalogueProducts.filter((p) => p.category === item).length;
             const subtitle: Record<string,string> = {"Herbicides":"Weed & grass control","Insecticides":"Crop pest management","Fungicides":"Plant disease care","Fertilizers & Foliar Feeds":"Nutrition & soil health","Certified Seeds":"Maize, tomato & more","Spraying Equipment":"Sprayers & PPE"};
             return <button key={item} onClick={() => selectCategory(item)} className={`group flex min-h-[142px] flex-col items-start rounded-2xl border bg-white p-2.5 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#CA8A04] hover:shadow-[0_12px_30px_rgba(202,138,4,.14)] sm:min-h-[150px] sm:p-4 ${category === item ? "border-[#CA8A04] ring-2 ring-[#FACC15]/40" : "border-slate-200"}`}>
               <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl bg-gradient-to-br from-[#14532D] via-[#166534] to-[#CA8A04] text-[#FACC15] shadow-md transition group-hover:scale-105"><Icon name={categoryIcon(item)} className="h-5 w-5 sm:h-6 sm:w-6"/></span>
@@ -300,7 +332,7 @@ export default function Storefront() {
         <div className="flex-1 overflow-y-auto p-5">
           {cart.length === 0 ? <div className="py-16 text-center"><span className="text-5xl">🛒</span><p className="mt-4 font-bold">Your cart is empty</p><p className="mt-1 text-xs text-slate-500">Add farm inputs to start an order.</p><button onClick={() => setCartOpen(false)} className="mt-5 rounded-xl bg-forest px-5 py-3 text-xs font-bold text-white">Continue shopping</button></div> : cart.map((line) => { const p = cartProduct(line); return <div key={line.key} className="flex gap-3 border-b border-slate-100 py-4"><div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-[#edf5e8] text-3xl">{p?.icon ?? "🌱"}</div><div className="min-w-0 flex-1"><h3 className="text-xs font-bold">{p?.name}</h3><p className="mt-1 text-[10px] text-slate-500">{line.pack} · {money(line.price)} each</p><div className="mt-2 flex items-center gap-3"><button onClick={() => changeQty(line.key, -1)} className="rounded-md border p-1"><Icon name="minus"/></button><span className="text-xs font-bold">{line.quantity}</span><button onClick={() => changeQty(line.key, 1)} className="rounded-md border p-1"><Icon name="plus"/></button><button onClick={() => removeLine(line.key)} className="ml-auto text-[10px] font-bold text-rose-600">Remove</button></div></div><strong className="text-xs">{money(line.price * line.quantity)}</strong></div>; })}
         </div>
-        {cart.length > 0 && <div className="border-t border-slate-200 p-5"><div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><strong>{money(subtotal)}</strong></div><p className="mt-2 text-[10px] text-slate-500">Delivery is calculated after you enter your county at checkout.</p><button onClick={() => { setCartOpen(false); setCheckoutOpen(true); }} className="mt-4 w-full rounded-xl bg-[#D97706] py-4 text-xs font-black text-white">Proceed to checkout</button><button onClick={() => setCartOpen(false)} className="mt-2 w-full py-2 text-xs font-bold text-slate-500">Continue shopping</button></div>}
+        {cart.length > 0 && <div className="border-t border-slate-200 p-5"><div className="flex justify-between text-sm"><span className="text-slate-500">Subtotal</span><strong>{money(subtotal)}</strong></div><p className="mt-2 text-[10px] text-slate-500">Delivery fee will be confirmed by the Mastercare team before order approval.</p><button onClick={() => { setCartOpen(false); setCheckoutOpen(true); }} className="mt-4 w-full rounded-xl bg-[#D97706] py-4 text-xs font-black text-white">Proceed to checkout</button><button onClick={() => setCartOpen(false)} className="mt-2 w-full py-2 text-xs font-bold text-slate-500">Continue shopping</button></div>}
       </aside>
     </div>}
 
@@ -310,9 +342,10 @@ export default function Storefront() {
         <label className="block text-xs font-bold">Customer name<input required value={customer.name} onChange={(e) => setCustomer({ ...customer, name: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal outline-none focus:border-emerald-600" placeholder="Your full name"/></label>
         <label className="block text-xs font-bold">Phone number<input required type="tel" pattern="[0-9+() -]{9,16}" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal outline-none focus:border-emerald-600" placeholder="07XX XXX XXX"/></label>
         <div className="grid grid-cols-2 gap-3"><label className="text-xs font-bold">County<input required value={customer.county} onChange={(e) => setCustomer({ ...customer, county: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal outline-none focus:border-emerald-600" placeholder="e.g. Nairobi"/></label><label className="text-xs font-bold">Town / delivery area<input required value={customer.town} onChange={(e) => setCustomer({ ...customer, town: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal outline-none focus:border-emerald-600" placeholder="Town / estate"/></label></div>
+        <label className="block text-xs font-bold">Delivery address / directions<input required value={customer.address} onChange={(e) => setCustomer({ ...customer, address: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal" placeholder="Building, street, landmark or pickup point"/></label>
         <label className="block text-xs font-bold">Payment preference<select value={customer.payment} onChange={(e) => setCustomer({ ...customer, payment: e.target.value as PaymentMethod })} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal"><option>M-Pesa Paybill/Till</option><option>Pay on Delivery</option><option>Proforma Invoice</option></select></label>
         <label className="block text-xs font-bold">Order notes (optional)<textarea value={customer.notes} onChange={(e) => setCustomer({ ...customer, notes: e.target.value })} rows={2} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal" placeholder="Landmark, preferred delivery time, bulk requirements..."/></label>
-        <div className="rounded-xl bg-[#f1f7ed] p-4 text-xs"><div className="flex justify-between"><span>Items subtotal</span><strong>{money(subtotal)}</strong></div><div className="mt-2 flex justify-between"><span>Estimated delivery</span><strong>{money(deliveryFee)}</strong></div><p className="mt-1 text-[10px] text-slate-500">Estimate: Nairobi / Central Kenya KES 250; other counties KES 650. Final courier charge is confirmed by our team.</p><div className="mt-3 flex justify-between border-t border-emerald-900/10 pt-3 text-sm"><strong>Estimated total</strong><strong className="text-emerald-800">{money(subtotal + deliveryFee)}</strong></div></div>
+        <div className="rounded-xl bg-[#f1f7ed] p-4 text-xs"><div className="flex justify-between"><span>Items subtotal</span><strong>{money(subtotal)}</strong></div><div className="mt-2 flex justify-between"><span>Delivery charge</span><strong>To be confirmed</strong></div><p className="mt-1 text-[10px] text-slate-500">Delivery charge is confirmed by our team after reviewing your location.</p><div className="mt-3 flex justify-between border-t border-emerald-900/10 pt-3 text-sm"><strong>Items subtotal</strong><strong className="text-emerald-800">{money(subtotal)}</strong></div></div>
         <button type="submit" disabled={!cart.length} className="w-full rounded-xl bg-forest py-4 text-xs font-black text-white disabled:opacity-40">Generate order summary</button>
       </form>
       <p className="mt-3 text-[10px] leading-5 text-slate-500">This creates an order enquiry only. No payment is collected on this static website. M-Pesa payment instructions or invoice details will be confirmed by Mastercare through WhatsApp.</p>
