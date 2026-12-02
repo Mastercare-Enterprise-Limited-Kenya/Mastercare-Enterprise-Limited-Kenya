@@ -90,3 +90,26 @@ begin
 end;
 $$;
 revoke all on function public.approve_commerce_order(uuid,text) from public;
+
+-- Cancel an approved order and return its reserved stock atomically.
+create or replace function public.cancel_commerce_order(p_order_id uuid, p_actor text, p_note text)
+returns text language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_order public.orders%rowtype;
+begin
+  select * into v_order from public.orders where id=p_order_id for update;
+  if not found then return 'not_found'; end if;
+  if v_order.order_status in ('delivered','cancelled','rejected') then return 'already_closed'; end if;
+  if v_order.approval_status='approved' then
+    update public.products p set stock_quantity=p.stock_quantity+x.qty, updated_at=now()
+    from (select product_id, sum(quantity)::integer as qty from public.order_items where order_id=p_order_id and product_id is not null group by product_id) x
+    where p.id=x.product_id and p.track_inventory;
+  end if;
+  update public.orders set order_status='cancelled', rejection_reason=coalesce(nullif(p_note,''),rejection_reason), updated_at=now() where id=p_order_id;
+  insert into public.order_events(order_id,event_type,from_status,to_status,note,actor)
+    values(p_order_id,'cancel',v_order.order_status,'cancelled',coalesce(nullif(p_note,''),'Order cancelled by staff; reserved stock released.'),p_actor);
+  return 'cancelled';
+end;
+$$;
+revoke all on function public.cancel_commerce_order(uuid,text,text) from public;
