@@ -7,5 +7,5 @@ export async function GET(req: Request) {
   const privateKey = process.env.IMAGEKIT_PRIVATE_KEY, publicKey = process.env.IMAGEKIT_PUBLIC_KEY;
   if (!privateKey || !publicKey) return NextResponse.json({ error: "ImageKit upload credentials are not configured on the server." }, { status: 503 });
   const { token, expire, signature } = getUploadAuthParams({ privateKey, publicKey });
-  return NextResponse.json({ token, expire, signature, publicKey });
+  return NextResponse.json({ token, expire, signature, publicKey }, { headers: { "Cache-Control": "no-store" } });
 }
