@@ -2,7 +2,7 @@ name: Bundle Neon admin function
 
 on:
   push:
-    branches: ["build/fresh-commerce-admin"]
+    branches: ["main", "build/fresh-commerce-admin"]
     paths:
       - "neon-functions/admin/**"
       - ".github/workflows/build-admin-function.yml"
