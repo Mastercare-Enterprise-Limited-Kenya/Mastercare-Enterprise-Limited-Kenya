@@ -178,24 +178,26 @@ export default function Storefront() {
 
   return <main className="min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 sm:px-6 md:flex-nowrap md:gap-3 md:py-3 lg:gap-7">
-        <a href="#home" className="flex min-w-0 shrink items-center rounded-xl bg-white/95 px-2 py-1.5 shadow-sm ring-1 ring-[#FACC15]/40" aria-label="Mastercare Enterprises Limited Kenya home">
-          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[52px] w-auto max-w-[min(62vw,260px)] object-contain sm:h-[76px] sm:max-w-[440px] lg:h-[84px] lg:max-w-[480px]" />
+      <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-3 px-3 py-3 sm:px-6 sm:py-4">
+        <a href="#home" className="flex w-full items-center justify-center rounded-xl bg-white/95 px-3 py-3 shadow-sm ring-1 ring-[#FACC15]/40 sm:py-4" aria-label="Mastercare Enterprises Limited Kenya home">
+          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[104px] w-full max-w-[min(94vw,680px)] object-contain sm:h-[132px] lg:h-[148px] lg:max-w-[760px]" />
         </a>
-        <form className="relative order-last flex w-full min-w-0 basis-full md:order-none md:w-auto md:min-w-0 md:flex-1 md:basis-auto" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
-          <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="min-w-0 w-full rounded-l-xl border border-[#FDE68A] bg-white py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#D97706] sm:text-base" />
-          <button type="submit" aria-label="Search catalogue" className="shrink-0 rounded-r-xl bg-[#D97706] px-4 text-white transition hover:bg-[#B45309]"><Icon name="search" /></button>
-        </form>
-        <div className="hidden items-center gap-2 xl:flex">
-          <a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full border border-[#FACC15]/50 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><Icon name="message" className="h-4 w-4 text-[#FACC15]"/> WhatsApp</a>
-          <a href="tel:+254742077375" className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"><Icon name="phone" className="h-4 w-4 text-[#FACC15]"/> 0742 077 375</a>
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-5">
+          <form className="relative flex min-w-0 flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
+            <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products, crops, pests or active ingredients..." aria-label="Search products" className="min-w-0 w-full rounded-l-xl border border-[#FDE68A] bg-white py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#D97706] sm:text-base" />
+            <button type="submit" aria-label="Search catalogue" className="shrink-0 rounded-r-xl bg-[#D97706] px-4 text-white transition hover:bg-[#B45309]"><Icon name="search" /></button>
+          </form>
+          <div className="hidden items-center gap-2 xl:flex">
+            <a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full border border-[#FACC15]/50 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><Icon name="message" className="h-4 w-4 text-[#FACC15]"/> WhatsApp</a>
+            <a href="tel:+254742077375" className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"><Icon name="phone" className="h-4 w-4 text-[#FACC15]"/> 0742 077 375</a>
+          </div>
+          <button onClick={() => setCartOpen(true)} className="relative flex shrink-0 items-center gap-2 rounded-xl bg-[#D97706] px-3 py-3 text-white transition hover:bg-[#B45309]" aria-label={`Open cart, ${itemCount} items`}>
+            <Icon name="cart" /><span className="hidden text-xs font-bold sm:inline">Cart</span>
+            <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#14532D]">{itemCount}</span>
+          </button>
+          <button className="rounded-lg border border-white/30 p-2.5 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle categories"><Icon name="menu"/></button>
         </div>
-        <button onClick={() => setCartOpen(true)} className="relative ml-auto flex shrink-0 items-center gap-2 rounded-xl bg-[#D97706] px-3 py-3 text-white transition hover:bg-[#B45309] md:ml-0" aria-label={`Open cart, ${itemCount} items`}>
-          <Icon name="cart" /><span className="hidden text-xs font-bold sm:inline">Cart</span>
-          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FACC15] px-1 text-[10px] font-black text-[#14532D]">{itemCount}</span>
-        </button>
-        <button className="ml-0 rounded-lg border border-white/30 p-2.5 md:hidden" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle categories"><Icon name="menu"/></button>
       </div>
       <nav className="hidden border-t border-white/15 bg-[#166534] md:block">
         <div className="mx-auto flex max-w-[1440px] items-center gap-7 overflow-x-auto px-6 py-3 text-xs font-bold">
