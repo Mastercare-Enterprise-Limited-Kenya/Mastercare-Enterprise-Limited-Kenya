@@ -1,0 +1,41 @@
+name: Bundle Neon admin function
+
+on:
+  push:
+    branches: ["main", "build/fresh-commerce-admin"]
+    paths:
+      - "neon-functions/admin/**"
+      - ".github/workflows/build-admin-function.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: neon-functions/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install function dependencies
+        run: npm install
+      - name: Bundle for Neon Functions Node.js 24
+        run: |
+          npx esbuild index.mjs --bundle --platform=node --target=node24 --format=esm \
+            --banner:js="import{createRequire as ___cr}from'node:module';import{fileURLToPath as ___f}from'node:url';import{dirname as ___d}from'node:path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);" \
+            --outfile=dist/index.mjs
+      - name: Package function ZIP
+        run: |
+          cd dist
+          zip -j ../adminapi.zip index.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mastercare-adminapi-bundle
+          path: neon-functions/admin/adminapi.zip
+          if-no-files-found: error
+          retention-days: 7

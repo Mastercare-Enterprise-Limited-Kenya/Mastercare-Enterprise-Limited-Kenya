@@ -27,13 +27,17 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
       - name: Build static storefront
         env:
           NEXT_PUBLIC_SHOP_API_URL: ${{ vars.NEXT_PUBLIC_SHOP_API_URL }}
+          NEXT_PUBLIC_ADMIN_API_URL: ${{ vars.NEXT_PUBLIC_ADMIN_API_URL }}
+          NEXT_PUBLIC_NEON_AUTH_URL: ${{ vars.NEXT_PUBLIC_NEON_AUTH_URL }}
         run: npm run build
       - name: Verify export
         run: |
           test -f ./out/index.html
           test -f ./out/CNAME
-          echo "Static storefront export is valid."
+          test -f ./out/admin/index.html
+          test -f ./out/track/index.html
+          echo "Static storefront and admin exports are valid."
