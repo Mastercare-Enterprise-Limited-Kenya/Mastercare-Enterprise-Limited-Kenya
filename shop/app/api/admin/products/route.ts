@@ -20,13 +20,14 @@ export async function POST(req: Request) {
   try {
     const b = await req.json(), invalid = validate(b); if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
     const images = Array.isArray(b.images) ? b.images.filter((x: unknown) => typeof x === "string" && x.startsWith("https://")).slice(0, 12) : [];
+    const variants = Array.isArray(b.variants) ? b.variants.filter((v: any) => v.label?.trim() && Number.isSafeInteger(Number(v.price_kes)) && Number(v.price_kes) >= 0).slice(0, 20).map((v: any) => ({ label: String(v.label).trim(), price_kes: Number(v.price_kes), compare_at_price_kes: v.compare_at_price_kes === "" || v.compare_at_price_kes == null ? null : Number(v.compare_at_price_kes) })) : [];
     const slug = slugify(b.slug || b.name) + "-" + crypto.randomUUID().slice(0, 6);
     const rows: any = await getDb()`insert into public.products
-      (name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,cost_price_kes,unit,stock_quantity,low_stock_threshold,track_inventory,status,featured,images,image_url,tags,seo_title,seo_description,published_at)
+      (name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,cost_price_kes,unit,stock_quantity,low_stock_threshold,track_inventory,status,featured,images,variants,image_url,tags,seo_title,seo_description,published_at)
       values (${b.name.trim()},${slug},${b.sku?.trim()||null},${b.brand?.trim()||""},${b.category},${b.short_description||""},${b.description||""},${Number(b.price_kes)},
       ${b.compare_at_price_kes===""||b.compare_at_price_kes==null?null:Number(b.compare_at_price_kes)},${b.cost_price_kes===""||b.cost_price_kes==null?null:Number(b.cost_price_kes)},
       ${b.unit.trim()},${Number(b.stock_quantity)},${Number(b.low_stock_threshold??5)},${b.track_inventory!==false},${b.status||"draft"},${b.featured===true},
-      ${JSON.stringify(images)}::jsonb,${images[0]||null},${Array.isArray(b.tags)?b.tags:String(b.tags||"").split(",").map((x:string)=>x.trim()).filter(Boolean)},
+      ${JSON.stringify(images)}::jsonb,${JSON.stringify(variants)}::jsonb,${images[0]||null},${Array.isArray(b.tags)?b.tags:String(b.tags||"").split(",").map((x:string)=>x.trim()).filter(Boolean)},
       ${b.seo_title||null},${b.seo_description||null},case when ${b.status||"draft"}='published' then now() else null end) returning *`;
     return NextResponse.json({ product: rows[0] }, { status: 201 });
   } catch (e) { return NextResponse.json({ error: e instanceof Error && e.message.includes("unique") ? "That SKU or product slug is already in use." : "Could not create product." }, { status: 500 }); }
@@ -42,7 +43,7 @@ export async function PATCH(req: Request) {
       compare_at_price_kes=${b.compare_at_price_kes===""||b.compare_at_price_kes==null?null:Number(b.compare_at_price_kes)},
       cost_price_kes=${b.cost_price_kes===""||b.cost_price_kes==null?null:Number(b.cost_price_kes)},unit=${b.unit.trim()},stock_quantity=${Number(b.stock_quantity)},
       low_stock_threshold=${Number(b.low_stock_threshold??5)},track_inventory=${b.track_inventory!==false},status=${b.status||"draft"},featured=${b.featured===true},
-      images=${JSON.stringify(images)}::jsonb,image_url=${images[0]||null},tags=${Array.isArray(b.tags)?b.tags:String(b.tags||"").split(",").map((x:string)=>x.trim()).filter(Boolean)},
+      images=${JSON.stringify(images)}::jsonb,variants=${JSON.stringify(variants)}::jsonb,image_url=${images[0]||null},tags=${Array.isArray(b.tags)?b.tags:String(b.tags||"").split(",").map((x:string)=>x.trim()).filter(Boolean)},
       seo_title=${b.seo_title||null},seo_description=${b.seo_description||null},published_at=case when ${b.status||"draft"}='published' then coalesce(published_at,now()) else null end,
       updated_at=now() where id=${b.id}::uuid returning *`;
     if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
