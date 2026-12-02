@@ -100,7 +100,7 @@ declare
 begin
   select * into v_order from public.orders where id=p_order_id for update;
   if not found then return 'not_found'; end if;
-  if v_order.order_status in ('delivered','cancelled','rejected') then return 'already_closed'; end if;
+  if v_order.order_status in ('dispatched','delivered','cancelled','rejected') then return 'already_closed'; end if;
   if v_order.approval_status='approved' then
     update public.products p set stock_quantity=p.stock_quantity+x.qty, updated_at=now()
     from (select product_id, sum(quantity)::integer as qty from public.order_items where order_id=p_order_id and product_id is not null group by product_id) x
