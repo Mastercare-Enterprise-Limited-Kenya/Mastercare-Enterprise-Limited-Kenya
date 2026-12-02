@@ -27,11 +27,12 @@ function validate(b:ProductInput) {
     if (!Number.isSafeInteger(compare) || compare <= price) return "The compare-at price must be higher than the selling price.";
   }
   if (b.status && !["draft","published","archived"].includes(b.status)) return "Invalid publishing status.";
+  if (b.tags !== undefined && !Array.isArray(b.tags)) return "Tags must be a list of words.";
   if (b.images && (!Array.isArray(b.images) || b.images.length > 12 || b.images.some(i=>typeof i.url!=="string" || !i.url.startsWith("https://")))) return "Product images must be valid HTTPS image URLs (maximum 12).";
   return null;
 }
 const values=(b:ProductInput)=>[
-  b.sku?.trim() || null, b.name!.trim(), slugify(b.slug?.trim() || b.name!.trim()), b.category!.trim(),
+  b.sku?.trim() || null, b.name!.trim(), slugify(b.slug?.trim() || b.name!.trim()) || slugify(b.name!.trim()), b.category!.trim(),
   b.brand?.trim() || "", b.short_description?.trim() || "", b.description?.trim() || "",
   integer(b.price_kes), b.compare_at_price_kes === "" || b.compare_at_price_kes == null ? null : integer(b.compare_at_price_kes),
   b.cost_price_kes === "" || b.cost_price_kes == null ? null : integer(b.cost_price_kes),
