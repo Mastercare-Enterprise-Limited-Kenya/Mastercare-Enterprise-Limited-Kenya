@@ -1,61 +1,49 @@
 # Mastercare Commerce Admin
 
-A separate Next.js application for Mastercare's staff commerce workspace and customer order tracking. The public company website remains a static GitHub Pages site; this app provides server-rendered product pages plus the server-side APIs required for the live catalogue, secure media uploads and order workflow. GitHub Pages cannot execute Next.js SSR/ISR or API routes, so this `shop/` Next.js application must run on a Node.js-capable runtime; GitHub remains the source repository.
+The commerce application uses only the approved stack:
 
-## SEO and permanent product URLs
+- **GitHub** for source control and the static public website.
+- **Neon Postgres + Neon Auth** for products, orders, staff authentication and permissions.
+- **ImageKit** for product image uploads and delivery.
 
-- Published products use `/products/[slug]` pages rendered by the Next.js server app, with canonical metadata, Open Graph tags and schema.org Product offers in KES.
-- Product slugs are generated from titles, collision-safe in Neon, and protected by database triggers. Previous slugs are retained in `slug_history` and redirected with HTTP 301, including legacy `/p/[slug]` and `?id=` links.
-- `/sitemap.xml` refreshes hourly from published Neon products; `/robots.txt` permits product crawling and blocks staff/API paths.
-- ImageKit uploads use `/products/<slug>-<number>.<extension>` names and rendered images request `tr=f-auto,q-80`.
+## Architecture
 
-## Features
+The root application is a static Next.js export deployed through GitHub Pages. The separate `shop/` application is a server-rendered Next.js app with API routes for staff administration, product publishing, secure ImageKit uploads, checkout, orders and tracking.
 
-- Staff workspace at `/admin` with overview, product catalogue, pricing and order management.
-- Product records in Neon Postgres: SKU, brand, category, short and full descriptions, pack-size variants, selling and compare-at prices, cost price, inventory, low-stock threshold, featured status, SEO fields, tags and draft/published/archived state.
-- ImageKit signed uploads. The ImageKit private key is only used server-side.
-- Public published-product API at `/api/products`.
-- Order submission revalidates published products, pack-size prices and stock in Neon. Order header, line items and initial event are created atomically.
-- Staff order approval/rejection, stock reservation on approval, fulfilment stages, courier/tracking details, cancellation and stock release, and an order-event audit trail.
-- Customer tracking page at `/track`, requiring both order number and the full checkout phone number.
-- Existing Supabase staff sign-in is retained to preserve current staff accounts and roles. This commerce workflow does not require M-Pesa.
+GitHub Pages cannot execute the shop application's server-side routes or server-rendered product pages. The shop therefore needs a Node.js-capable web host before those features can be live. Neon Functions are suitable for backend APIs, but they do not host the Next.js website itself.
 
-## Local development
+## Neon database
 
-1. Install Node.js 20.9+ and run `npm install` in this directory.
-2. Copy `.env.example` to `.env.local` and configure the required server values.
-3. Apply `neon/migrations/001_commerce.sql`, `002_order_stock_safety.sql` and `003_product_seo_slugs.sql` to the intended Neon database branch, in order.
-4. Ensure staff users already exist in Supabase Auth and their `profiles.role` is `admin`, `manager`, or `fulfilment`.
-5. Run `npm run dev` and open `http://localhost:3000/admin`.
+Apply these migrations to the intended Neon branch, in order:
+
+1. `neon/migrations/001_commerce.sql`
+2. `neon/migrations/002_order_stock_safety.sql`
+3. `neon/migrations/003_product_seo_slugs.sql`
+
+The migrations create the commerce tables, transactional order and stock functions, permanent title-based product slugs and historical slug records for redirects.
 
 ## Environment
 
-- `DATABASE_URL`: Neon pooled connection string for this app's target branch.
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: existing staff identity provider. The service-role key must remain server-only.
-- `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`: ImageKit upload configuration. The private key must remain server-only.
-- `PUBLIC_SITE_ORIGIN`: exact origin of the public static website, used for API CORS.
-- `SHOP_PUBLIC_ORIGIN`: exact public origin serving this Next.js shop app; used for canonical URLs, Open Graph URLs and the XML sitemap.
+Copy `.env.example` to `.env.local` and configure:
 
-## Product publishing and public website
+- `NEXT_PUBLIC_NEON_AUTH_URL`: Neon Auth URL used by the browser.
+- `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL`: server-side Neon Auth verification endpoints.
+- `DATABASE_URL`: pooled Neon Postgres connection string for application traffic.
+- `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`: ImageKit configuration. Keep the private key server-side.
+- `PUBLIC_SITE_ORIGIN`: public static website origin.
+- `SHOP_PUBLIC_ORIGIN`: public origin serving the Node.js shop app.
 
-Only products with status `published` are returned from `/api/products`. The root-level static storefront fetches that API when built with `NEXT_PUBLIC_SHOP_API_URL`. Set this GitHub Actions repository variable to the deployed shop origin and rebuild the static site after the shop API is available. If it is unset, the static site keeps its bundled fallback catalogue; it will not publish Neon products to the live site.
+## Local development
 
-## Production rollout
+1. Install Node.js 20.9 or newer.
+2. Run `npm install` from this directory.
+3. Configure `.env.local`.
+4. Run `npm run dev` and open `http://localhost:3000/admin`.
 
-The public website is hosted on GitHub Pages and cannot run Next.js API routes. Run this `shop/` directory as a separate Node-capable Next.js application with Root Directory set to `shop`, then:
+## Public catalogue
 
-1. Configure the environment variables above in the shop host.
-2. Apply `neon/migrations/001_commerce.sql`, `002_order_stock_safety.sql` and `003_product_seo_slugs.sql` to the production Neon branch, in order. Migration 003 backfills existing slugs and records their previous values for redirects.
-3. Confirm existing staff profiles have the correct roles and test sign-in.
-4. Set the root website's GitHub Actions variable `NEXT_PUBLIC_SHOP_API_URL` to the deployed shop origin, then rebuild the static site.
-5. Publish a test product and confirm it appears on the public website; place a test order, approve/reject it, and verify tracking and stock movements before launch.
+Only published products are exposed by the shop's public products API. The root static storefront can fetch that API during its build using the GitHub Actions repository variable `NEXT_PUBLIC_SHOP_API_URL`. Set it to the deployed shop origin and rebuild the public site after the shop backend is available.
 
-The preview migration has been applied only to the dedicated Neon preview branch. Do not point the production app at that preview database. Production deployment and production database migration must be completed deliberately after review.
+## Production checks
 
-## Delivery and payment
-
-The initial order total is the product subtotal. Delivery fees are confirmed by staff before approval; no delivery charge is guessed. Payment preference is captured for staff review. No new payment-gateway integration is part of this workflow.
-
-## Security notes
-
-Staff API routes verify the Supabase access token and allowed staff role on every request. Public tracking requires a full normalized phone-number match. Public catalogue and order endpoints expose only published catalogue fields and customer-safe tracking details. Keep all database, Supabase service-role and ImageKit private credentials in server-side environment variables.
+Before opening the shop to customers, verify Neon Auth sign-in and staff roles, publish a test product, confirm its product page and sitemap, submit a test order, and verify approval, stock reservation, cancellation and customer tracking.
