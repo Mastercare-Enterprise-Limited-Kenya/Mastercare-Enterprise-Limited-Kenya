@@ -191,7 +191,7 @@ export default function Storefront() {
       `Order reference: ${reference}`,
       apiEndpoint ? `Track order: ${apiEndpoint.replace(/\/$/, "")}/track` : "",
       items,
-      `Subtotal: ${money(subtotal)}`,
+
       `Delivery charge: To be confirmed by Mastercare (${customer.county})`,
       `Items subtotal: ${money(subtotal)} — delivery confirmed separately`,
       `Customer: ${customer.name}`,
