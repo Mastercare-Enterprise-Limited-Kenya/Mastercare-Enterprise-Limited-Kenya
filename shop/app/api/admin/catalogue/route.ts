@@ -64,7 +64,7 @@ export async function POST(req:Request) {
     const v=values(b); const pool=getNeonPool();
     const {rows}=await pool.query(
       `INSERT INTO public.products
-      (sku,name,slug,category,brand,short_description,description,price_kes,compare_at_price_kes,cost_price_kes,stock_quantity,low_stock_threshold,track_inventory,unit,status,is_featured,images,tags,seo_title,seo_description,published_at)
+      (sku,name,slug,category,brand,short_description,description,price_kes,compare_at_price_kes,cost_price_kes,stock_quantity,low_stock_threshold,track_inventory,unit,status,is_featured,featured,images,tags,seo_title,seo_description,published_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$16,$17::jsonb,$18,$19,$20,CASE WHEN $15='published' THEN now() ELSE NULL END)
       RETURNING *`,v);
     await pool.query("INSERT INTO public.catalogue_audit_log(product_id,action,actor_email,details) VALUES($1,'created',$2,$3::jsonb)",[rows[0].id,auth.user.email||null,JSON.stringify({status:rows[0].status})]);
