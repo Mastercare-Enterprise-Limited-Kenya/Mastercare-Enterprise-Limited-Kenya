@@ -3,7 +3,7 @@ import { getDb } from "@/lib/neon";
 
 export const runtime = "nodejs";
 const cors = () => ({
-  "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "*",
+  "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "https://mastercareenterpriselimitedkenya.com",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store"
