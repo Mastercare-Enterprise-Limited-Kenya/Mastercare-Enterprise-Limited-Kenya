@@ -4,7 +4,7 @@ import { getDb } from "@/lib/neon";
 export const runtime = "nodejs";
 const statuses = ["approved","processing","packed","dispatched","delivered","cancelled"];
 export async function GET(req: Request) {
-  const auth = await requireStaff(req, ["admin","manager","fulfilment"]); if ("error" in auth) return auth.error;
+  const auth = await requireStaff(req, ["admin","manager"]); if ("error" in auth) return auth.error;
   try {
     const rows: any = await getDb()`select o.*,
       coalesce((select json_agg(json_build_object('id',i.id,'product_name',i.product_name,'product_sku',i.product_sku,'image_url',i.image_url,'unit_label',i.unit_label,'quantity',i.quantity,'unit_price_kes',i.unit_price_kes,'line_total_kes',i.line_total_kes) order by i.id) from public.order_items i where i.order_id=o.id),'[]'::json) as order_items,
