@@ -180,7 +180,7 @@ export default function Storefront() {
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-3 px-3 py-3 sm:px-6 sm:py-4">
         <a href="#home" className="flex w-full items-center justify-center rounded-xl bg-white/95 px-3 py-3 shadow-sm ring-1 ring-[#FACC15]/40 sm:py-4" aria-label="Mastercare Enterprises Limited Kenya home">
-          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[104px] w-full max-w-[min(94vw,680px)] object-contain sm:h-[132px] lg:h-[148px] lg:max-w-[760px]" />
+          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[132px] w-full max-w-[min(96vw,960px)] object-contain sm:h-[180px] lg:h-[220px] lg:max-w-[1100px]" />
         </a>
         <div className="flex min-w-0 items-center gap-2 sm:gap-3 lg:gap-5">
           <form className="relative flex min-w-0 flex-1" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
