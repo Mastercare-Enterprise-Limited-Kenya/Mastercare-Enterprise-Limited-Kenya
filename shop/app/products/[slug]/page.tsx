@@ -11,11 +11,11 @@ type Product = {
   category: string; short_description: string; description: string;
   price_kes: number; compare_at_price_kes: number | null; unit: string;
   stock_quantity: number; track_inventory: boolean; images: unknown;
-  image_url: string | null; variants: { label: string; price_kes: number; compare_at_price_kes?: number | null }[];
+  image_url: string | null; seo_title: string | null; seo_description: string | null; variants: { label: string; price_kes: number; compare_at_price_kes?: number | null }[];
 };
 
 async function getProduct(slug: string): Promise<Product | null> {
-  const rows: any = await getDb()`select id,name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,unit,stock_quantity,track_inventory,images,image_url,variants from public.products where slug=${slug} and status='published' limit 1`;
+  const rows: any = await getDb()`select id,name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,unit,stock_quantity,track_inventory,images,image_url,seo_title,seo_description,variants from public.products where slug=${slug} and status='published' limit 1`;
   return rows[0] ?? null;
 }
 
