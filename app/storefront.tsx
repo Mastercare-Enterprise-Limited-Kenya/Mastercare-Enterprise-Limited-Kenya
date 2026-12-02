@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { categories, cropTypes, formatKES, products as seedProducts, type FarmProduct } from "@/data/products";
 
 type CartLine = { key: string; productId: string; pack: string; price: number; quantity: number };
@@ -54,7 +55,7 @@ function ProductArt({ product, large = false }: { product: FarmProduct; large?: 
   return <div className={`relative flex ${large ? "h-64" : "h-48"} items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${tones[product.category]}`}>
     <div className="absolute -right-7 -top-8 h-36 w-36 rounded-full border border-white/80" />
     <div className="absolute -bottom-12 -left-5 h-40 w-40 rounded-full border border-white/70" />
-    {product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="relative h-full w-full object-contain p-5" loading="lazy"/> : <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>}
+    {product.imageUrl ? <img src={product.imageUrl + (product.imageUrl.includes("?") ? "&" : "?") + "tr=f-auto,q-80"} alt={product.name} className="relative h-full w-full object-contain p-5" loading="lazy"/> : <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>}
     <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-forest">Mastercare Select</span>
   </div>;
 }
@@ -64,15 +65,18 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
 }) {
   const pack = product.packSizes.find((p) => p.label === selectedPack) ?? product.packSizes[0];
   const off = discount(pack.price, pack.originalPrice);
+  const productSlug = product.slug || product.name.normalize("NFKD").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const shopOrigin = (process.env.NEXT_PUBLIC_SHOP_API_URL || "").replace(/\\/$/, "");
+  const productHref = `${shopOrigin}/products/${productSlug}`;
   return <article className="product-card group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl">
     <div className="relative">
-      <ProductArt product={product} />
+      <Link href={productHref} aria-label={`View ${product.name} product page`}><ProductArt product={product} /></Link>
       {off > 0 && <span className="absolute right-3 top-3 rounded-md bg-[#D97706] px-2.5 py-1 text-xs font-black text-white">{off}% OFF</span>}
       <span className={`absolute left-3 top-3 rounded-md px-2 py-1 text-[10px] font-bold ${product.stock === "In stock" ? "bg-emerald-700 text-white" : product.stock === "Low stock" ? "bg-amber-500 text-white" : "bg-slate-700 text-white"}`}>{product.stock}</span>
     </div>
     <div className="flex flex-1 flex-col px-1 pb-1 pt-4">
       <p className="text-xs font-bold uppercase tracking-[.1em] text-emerald-700">{product.brand} · {product.category}</p>
-      <h3 className="mt-2 line-clamp-2 min-h-11 text-base font-bold leading-5 text-slate-900 sm:text-lg">{product.name}</h3>
+      <h3 className="mt-2 line-clamp-2 min-h-11 text-base font-bold leading-5 text-slate-900 sm:text-lg"><Link href={productHref} className="hover:text-emerald-800">{product.name}</Link></h3>
       <p className="mt-1 line-clamp-2 text-sm text-slate-600">{product.activeIngredient}</p>
       <div className="mt-2 flex items-center gap-1 text-xs text-amber-500"><span>★</span><strong>{product.rating.toFixed(1)}</strong><span className="text-slate-400">({product.reviews})</span></div>
       <label className="mt-3 text-xs font-semibold text-slate-600 sm:text-sm">Pack size</label>
@@ -115,7 +119,7 @@ export default function Storefront() {
       .then((data) => {
         if (!Array.isArray(data.products)) return;
         const live: FarmProduct[] = data.products.map((p: any) => ({
-          id: p.id, name: p.name, brand: p.brand || "Mastercare", category: categories.includes(p.category as any) ? p.category : "Herbicides",
+          id: p.id, slug: p.slug, name: p.name, brand: p.brand || "Mastercare", category: categories.includes(p.category as any) ? p.category : "Herbicides",
           activeIngredient: p.short_description || "", crops: Array.isArray(p.tags) ? p.tags : [], targets: [],
           packSizes: Array.isArray(p.variants) && p.variants.length ? p.variants.map((v: any) => ({ label: v.label, price: Number(v.price_kes), originalPrice: Number(v.compare_at_price_kes || v.price_kes) })) : [{ label: p.unit || "piece", price: Number(p.price_kes), originalPrice: Number(p.compare_at_price_kes || p.price_kes) }],
           stock: Number(p.stock_quantity) > 5 ? "In stock" : Number(p.stock_quantity) > 0 ? "Low stock" : "Enquire",
