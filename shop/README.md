@@ -81,7 +81,7 @@ Apply `shop/neon/migrations/001_commerce_catalogue.sql` to the Neon branch used 
 5. Save as draft or choose **Publish live**. Published products are returned by `/api/products` and appear in the customer-facing shop catalogue; drafts and archived products remain hidden.
 6. Use Marketing & Promotions to schedule on-site announcements and discount campaigns. The discount code is displayed as campaign information; automatic checkout redemption is not enabled yet.
 
-The current public shop is enquiry-led. Product prices are displayed from the Neon catalogue, while customers can add products to an enquiry list. This work does not add a payment provider or turn on M-Pesa checkout.
+The current public shop is enquiry-led. Product prices are displayed from the Neon catalogue, while customers can add products to an enquiry list. Existing Supabase product rows are not automatically copied into Neon; add the verified catalogue in Commerce Studio before switching the production shop to the Neon database. Existing M-Pesa/checkout endpoints were not expanded or enabled as part of this release.
 
 ### Deployment note
 
