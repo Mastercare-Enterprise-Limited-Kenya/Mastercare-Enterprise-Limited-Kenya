@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getNeonPool} from "@/lib/neon";
+import "./product-detail.css";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 type Product={name:string;slug:string;category:string;brand:string;sku:string|null;short_description:string;description:string;price_kes:number;compare_at_price_kes:number|null;stock_quantity:number;track_inventory:boolean;unit:string;images:{url:string;thumbnailUrl?:string;alt?:string}[];tags:string[];seo_title:string;seo_description:string};
