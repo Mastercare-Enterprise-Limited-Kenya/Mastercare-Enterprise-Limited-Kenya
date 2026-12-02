@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     if (items.some((item: any) => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100)) {
       return fail("One or more cart quantities are invalid.");
     }
-    const rows: any = await getDb()\`select * from public.create_commerce_order(\${JSON.stringify(body)}::jsonb)\`;
+    const rows: any = await getDb()`select * from public.create_commerce_order(${JSON.stringify(body)}::jsonb)`;
     const order = rows[0];
     return NextResponse.json({
       ok: true,
