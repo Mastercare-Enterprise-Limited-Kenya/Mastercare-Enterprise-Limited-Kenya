@@ -24,7 +24,7 @@ A separate Next.js application for Mastercare's staff commerce workspace and cus
 
 1. Install Node.js 20.9+ and run `npm install` in this directory.
 2. Copy `.env.example` to `.env.local` and configure the required server values.
-3. Apply `neon/migrations/001_commerce.sql` to the intended Neon database branch.
+3. Apply `neon/migrations/001_commerce.sql`, `002_order_stock_safety.sql` and `003_product_seo_slugs.sql` to the intended Neon database branch, in order.
 4. Ensure staff users already exist in Supabase Auth and their `profiles.role` is `admin`, `manager`, or `fulfilment`.
 5. Run `npm run dev` and open `http://localhost:3000/admin`.
 
@@ -45,7 +45,7 @@ Only products with status `published` are returned from `/api/products`. The roo
 The public website is hosted on GitHub Pages and cannot run Next.js API routes. Run this `shop/` directory as a separate Node-capable Next.js application with Root Directory set to `shop`, then:
 
 1. Configure the environment variables above in the shop host.
-2. Apply `neon/migrations/001_commerce.sql` to the production Neon branch. The migration is additive and creates commerce tables and functions.
+2. Apply `neon/migrations/001_commerce.sql`, `002_order_stock_safety.sql` and `003_product_seo_slugs.sql` to the production Neon branch, in order. Migration 003 backfills existing slugs and records their previous values for redirects.
 3. Confirm existing staff profiles have the correct roles and test sign-in.
 4. Set the root website's GitHub Actions variable `NEXT_PUBLIC_SHOP_API_URL` to the deployed shop origin, then rebuild the static site.
 5. Publish a test product and confirm it appears on the public website; place a test order, approve/reject it, and verify tracking and stock movements before launch.
