@@ -6,9 +6,9 @@ export async function POST(req: Request) {
     const { orderNumber, phone } = await req.json();
     if (!orderNumber || !phone) return NextResponse.json({ error: "Enter your order number and phone number." }, { status: 400 });
     const db = getDb();
-    const rows = await db\`select id,order_number,customer_phone,approval_status,order_status,tracking_number,courier_name,tracking_url,created_at,updated_at from public.orders where order_number=\${Number(orderNumber)} limit 1\`;
+    const rows = await db`select id,order_number,customer_phone,approval_status,order_status,tracking_number,courier_name,tracking_url,created_at,updated_at from public.orders where order_number=${Number(orderNumber)} limit 1`;
     if (!rows.length || String(rows[0].customer_phone).replace(/\D/g,"").slice(-9) !== String(phone).replace(/\D/g,"").slice(-9)) return NextResponse.json({ error: "We could not find an order matching those details." }, { status: 404 });
-    const events = await db\`select event_type,to_status,note,created_at from public.order_events where order_id=\${rows[0].id}::uuid order by created_at desc limit 30\`;
+    const events = await db`select event_type,to_status,note,created_at from public.order_events where order_id=${rows[0].id}::uuid order by created_at desc limit 30`;
     const { customer_phone, ...safeOrder } = rows[0];
     return NextResponse.json({ order: safeOrder, events });
   } catch { return NextResponse.json({ error: "Tracking is temporarily unavailable." }, { status: 503 }); }
