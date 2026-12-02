@@ -12,7 +12,7 @@ function validate(b: any) {
 }
 export async function GET(req: Request) {
   const auth = await requireStaff(req, ["admin", "manager"]); if ("error" in auth) return auth.error;
-  try { const rows = await getDb()`select * from public.products order by updated_at desc limit 500`; return NextResponse.json({ products: rows }); }
+  try { const rows: any = await getDb()`select * from public.products order by updated_at desc limit 500`; return NextResponse.json({ products: rows }); }
   catch { return NextResponse.json({ error: "Could not load products. Check the Neon database connection and migration." }, { status: 500 }); }
 }
 export async function POST(req: Request) {
@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     const b = await req.json(), invalid = validate(b); if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
     const images = Array.isArray(b.images) ? b.images.filter((x: unknown) => typeof x === "string" && x.startsWith("https://")).slice(0, 12) : [];
     const slug = slugify(b.slug || b.name) + "-" + crypto.randomUUID().slice(0, 6);
-    const rows = await getDb()`insert into public.products
+    const rows: any = await getDb()`insert into public.products
       (name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,cost_price_kes,unit,stock_quantity,low_stock_threshold,track_inventory,status,featured,images,image_url,tags,seo_title,seo_description,published_at)
       values (${b.name.trim()},${slug},${b.sku?.trim()||null},${b.brand?.trim()||""},${b.category},${b.short_description||""},${b.description||""},${Number(b.price_kes)},
       ${b.compare_at_price_kes===""||b.compare_at_price_kes==null?null:Number(b.compare_at_price_kes)},${b.cost_price_kes===""||b.cost_price_kes==null?null:Number(b.cost_price_kes)},
@@ -37,7 +37,7 @@ export async function PATCH(req: Request) {
     const b = await req.json(); if (!b.id) return NextResponse.json({ error: "Product ID is required." }, { status: 400 });
     const invalid = validate(b); if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
     const images = Array.isArray(b.images) ? b.images.filter((x: unknown) => typeof x === "string" && x.startsWith("https://")).slice(0, 12) : [];
-    const rows = await getDb()`update public.products set name=${b.name.trim()},sku=${b.sku?.trim()||null},brand=${b.brand?.trim()||""},category=${b.category},
+    const rows: any = await getDb()`update public.products set name=${b.name.trim()},sku=${b.sku?.trim()||null},brand=${b.brand?.trim()||""},category=${b.category},
       short_description=${b.short_description||""},description=${b.description||""},price_kes=${Number(b.price_kes)},
       compare_at_price_kes=${b.compare_at_price_kes===""||b.compare_at_price_kes==null?null:Number(b.compare_at_price_kes)},
       cost_price_kes=${b.cost_price_kes===""||b.cost_price_kes==null?null:Number(b.cost_price_kes)},unit=${b.unit.trim()},stock_quantity=${Number(b.stock_quantity)},
@@ -52,7 +52,7 @@ export async function PATCH(req: Request) {
 export async function DELETE(req: Request) {
   const auth = await requireStaff(req, ["admin", "manager"]); if ("error" in auth) return auth.error;
   try { const { id } = await req.json(); if (!id) return NextResponse.json({ error: "Product ID is required." }, { status: 400 });
-    const rows = await getDb()`update public.products set status='archived',updated_at=now() where id=${id}::uuid returning id`;
+    const rows: any = await getDb()`update public.products set status='archived',updated_at=now() where id=${id}::uuid returning id`;
     if (!rows.length) return NextResponse.json({ error: "Product not found." }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch { return NextResponse.json({ error: "Could not archive product." }, { status: 500 }); }
