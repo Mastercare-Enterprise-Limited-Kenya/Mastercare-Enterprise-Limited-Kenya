@@ -1,22 +1,45 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/neon";
+
 export const runtime = "nodejs";
-const cors = () => ({ "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store" });
+const cors = () => ({
+  "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Cache-Control": "no-store"
+});
 export async function OPTIONS() { return new NextResponse(null, { status: 204, headers: cors() }); }
 const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status, headers: cors() });
+
 export async function POST(req: Request) {
   try {
-    const body = await req.json(), c = body.customer || {}, items = body.items;
-    if (typeof c.name !== "string" || !c.name.trim() || typeof c.phone !== "string" || !c.phone.trim() || typeof c.county !== "string" || !c.county.trim() || typeof c.town !== "string" || !c.town.trim() || typeof c.address !== "string" || !c.address.trim() || !Array.isArray(items) || !items.length || items.length > 30) return fail("Complete your contact and delivery details before placing the order.");
-    if (items.some((i: any) => !i.productId || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 100 || (i.variantLabel != null && typeof i.variantLabel !== "string"))) return fail("One or more cart quantities are invalid.");
-    const db = getDb();
-    const rows: any = await db`select * from public.create_commerce_order(${JSON.stringify({ customer: c, items })}::jsonb)`;
-    if (!rows.length) return fail("We could not save this order. Please try again.", 503);
-    return NextResponse.json({ ok: true, orderNumber: rows[0].order_number, orderId: rows[0].order_id, totalKes: rows[0].total_kes }, { status: 201, headers: cors() });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : "";
-    if (/product_unavailable|insufficient_stock|invalid_variant|invalid_quantity/i.test(message)) return fail("A product, pack size or stock quantity changed. Refresh your cart and try again.", 409);
-    if (/missing_customer_details|invalid_items|invalid_item_count/i.test(message)) return fail("Please check your contact, delivery and cart details.", 400);
+    const body = await req.json();
+    const customer = body?.customer || {};
+    const items = body?.items;
+    if (!customer.name?.trim() || !customer.phone?.trim() || !customer.county?.trim() ||
+        !customer.town?.trim() || !customer.address?.trim() || !Array.isArray(items) ||
+        !items.length || items.length > 30) {
+      return fail("Complete your contact and delivery details before placing the order.");
+    }
+    if (items.some((item: any) => !item.productId || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100)) {
+      return fail("One or more cart quantities are invalid.");
+    }
+    const rows: any = await getDb()\`select * from public.create_commerce_order(\${JSON.stringify(body)}::jsonb)\`;
+    const order = rows[0];
+    return NextResponse.json({
+      ok: true,
+      orderNumber: order.order_number,
+      orderId: order.order_id,
+      totalKes: order.total_kes
+    }, { status: 201, headers: cors() });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("product_unavailable_or_insufficient_stock") || message.includes("invalid_variant") || message.includes("product_unavailable")) {
+      return fail("A product or pack size in your cart is no longer available, or stock is insufficient. Refresh the catalogue and try again.", 409);
+    }
+    if (message.includes("missing_customer_details") || message.includes("invalid_items") || message.includes("invalid_item_count") || message.includes("invalid_quantity")) {
+      return fail("Please check your customer details and cart quantities.", 400);
+    }
     return fail("We could not save your order right now. Please contact Mastercare on WhatsApp.", 503);
   }
 }
