@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { createClient } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { authClient } from "@/lib/auth/client";
 import { upload } from "@imagekit/next";
 
 type Product = {id:string;name:string;sku:string|null;brand:string;category:string;short_description:string;description:string;price_kes:number;compare_at_price_kes:number|null;cost_price_kes:number|null;unit:string;stock_quantity:number;low_stock_threshold:number;track_inventory:boolean;status:string;featured:boolean;images:string[];tags:string[];seo_title:string|null;seo_description:string|null;image_url?:string;variants:{label:string;price_kes:number;compare_at_price_kes:number|null}[]};
@@ -10,8 +9,7 @@ type Order = {id:string;order_number:number;customer_name:string;customer_phone:
 const categories=["Herbicides","Insecticides","Fungicides","Fertilizers & Foliar Feeds","Certified Seeds","Spraying Equipment"];
 const money=(n:number)=>new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(n||0));
 const emptyDraft=()=>({id:"",name:"",sku:"",brand:"",category:categories[0],short_description:"",description:"",price_kes:"",compare_at_price_kes:"",cost_price_kes:"",unit:"piece",stock_quantity:"0",low_stock_threshold:"5",track_inventory:true,status:"draft",featured:false,images:[] as string[],variants:[] as any[],tags:"",seo_title:"",seo_description:""});
-let authClient:SupabaseClient|undefined;
-function supabase(){if(!authClient){const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;if(!url||!key)throw new Error("Staff sign-in is not configured.");authClient=createClient(url,key);}return authClient;}
+
 
 export default function AdminPage(){
  const [token,setToken]=useState<string|null>(null),[email,setEmail]=useState(""),[password,setPassword]=useState("");
@@ -19,12 +17,12 @@ export default function AdminPage(){
  const [draft,setDraft]=useState<any>(emptyDraft()),[filter,setFilter]=useState("all"),[search,setSearch]=useState("");
  const [busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[progress,setProgress]=useState(0),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const [tracking,setTracking]=useState<Record<string,any>>({}),[pricing,setPricing]=useState<Record<string,any>>({}),[canManageProducts,setCanManageProducts]=useState(true);
- useEffect(()=>{try{supabase().auth.getSession().then(({data})=>setToken(data.session?.access_token||null));const {data}=supabase().auth.onAuthStateChange((_e,s)=>setToken(s?.access_token||null));return()=>data.subscription.unsubscribe();}catch(e){setError(e instanceof Error?e.message:"Unable to initialize sign-in.");}},[]);
- async function api(path:string,method="GET",body?:unknown){if(!token)throw new Error("Your session has expired. Sign in again.");const r=await fetch(path,{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed.");return d;}
+ useEffect(()=>{authClient.getSession().then(async({data,error})=>{if(error)throw error;if(data?.user){const jwt=await authClient.token();if(jwt.error)throw jwt.error;setToken(jwt.data?.token||null);}else setToken(null);}).catch(e=>setError(e instanceof Error?e.message:"Unable to initialize sign-in."));},[]);
+ async function api(path:string,method="GET",body?:unknown){if(!token)throw new Error("Your session has expired. Sign in again.");const r=await fetch(path,{method,credentials:"same-origin",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed.");return d;}
  async function refresh(){if(!token)return;try{const orderResult=await api("/api/admin/orders");setOrders(orderResult.orders||[]);try{const productResult=await api("/api/admin/products");setProducts(productResult.products||[]);setCanManageProducts(true);}catch{setProducts([]);setCanManageProducts(false);}}catch(e){setError(e instanceof Error?e.message:"Could not load orders.");}}
  useEffect(()=>{refresh();},[token]);
- async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const {data,error}=await supabase().auth.signInWithPassword({email,password});if(error)throw error;setToken(data.session?.access_token||null);}catch(e){setError(e instanceof Error?e.message:"Sign in failed.");}finally{setBusy(false);}}
- async function signOut(){await supabase().auth.signOut();setToken(null);setProducts([]);setOrders([]);}
+ async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const {error}=await authClient.signIn.email({email,password});if(error)throw error;const jwt=await authClient.token();if(jwt.error)throw jwt.error;setToken(jwt.data?.token||null);}catch(e){setError(e instanceof Error?e.message:"Sign in failed.");}finally{setBusy(false);}}
+ async function signOut(){await authClient.signOut();setToken(null);setProducts([]);setOrders([]);}
  async function saveProduct(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const firstVariant=draft.variants?.[0];const body={...draft,price_kes:firstVariant&&firstVariant.price_kes!==""?Number(firstVariant.price_kes):Number(draft.price_kes),unit:firstVariant?.label?.trim()||draft.unit,compare_at_price_kes:firstVariant&&firstVariant.compare_at_price_kes!==""&&firstVariant.compare_at_price_kes!=null?Number(firstVariant.compare_at_price_kes):(draft.compare_at_price_kes===""?null:Number(draft.compare_at_price_kes)),cost_price_kes:draft.cost_price_kes===""?null:Number(draft.cost_price_kes),stock_quantity:Number(draft.stock_quantity),low_stock_threshold:Number(draft.low_stock_threshold),tags:String(draft.tags).split(",").map((x:string)=>x.trim()).filter(Boolean),variants:(draft.variants||[]).filter((v:any)=>v.label?.trim()&&v.price_kes!=="").map((v:any)=>({label:v.label.trim(),price_kes:Number(v.price_kes),compare_at_price_kes:v.compare_at_price_kes===""||v.compare_at_price_kes==null?null:Number(v.compare_at_price_kes)}))};await api("/api/admin/products",draft.id?"PATCH":"POST",body);setNotice(draft.status==="published"?"Product saved and published to the live catalogue.":"Product saved as "+draft.status+".");setDraft(emptyDraft());await refresh();}catch(e){setError(e instanceof Error?e.message:"Could not save product.");}finally{setBusy(false);}}
  async function archiveProduct(id:string){if(!confirm("Archive this product? It will be removed from the public catalogue."))return;try{await api("/api/admin/products","DELETE",{id});setNotice("Product archived.");await refresh();}catch(e){setError(e instanceof Error?e.message:"Could not archive product.");}}
  async function addImages(files:FileList|null){
@@ -33,7 +31,7 @@ export default function AdminPage(){
   setUploading(true);setError("");
   try{
     const authUrl="/api/admin/media-auth?title="+encodeURIComponent(draft.name)+"&productId="+encodeURIComponent(draft.id||"");
-    const authResponse=await fetch(authUrl,{headers:{Authorization:"Bearer "+token}});
+    const authResponse=await fetch(authUrl,{credentials:"same-origin",headers:{Authorization:"Bearer "+token}});
     const auth=await authResponse.json();
     if(!authResponse.ok)throw new Error(auth.error||"ImageKit is not configured.");
     const urls:string[]=[];
