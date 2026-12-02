@@ -63,6 +63,40 @@ function productVariants(b) {
 function productTags(b) {
   return Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(",").map(x => x.trim()).filter(Boolean);
 }
+
+async function trackOrder(request) {
+  try {
+    const body = await request.json();
+    const numericOrderNumber = Number(String(body?.orderNumber || "").trim().replace(/^MCE-/i, ""));
+    const digits = String(body?.phone || "").replace(/\\D/g, "");
+    const normalizedPhone = digits.startsWith("254") ? "0" + digits.slice(3) : digits.length === 9 ? "0" + digits : digits;
+    if (!Number.isSafeInteger(numericOrderNumber) || numericOrderNumber < 1 || !/^0[17]\\d{8}$/.test(normalizedPhone)) {
+      return error("Enter a valid order number and Kenyan phone number.", 400);
+    }
+    const rows = await db`
+      select o.id,o.order_number,o.subtotal_kes,o.delivery_fee_kes,o.discount_kes,o.total_kes,
+        o.payment_status,o.order_status,o.approval_status,o.tracking_number,o.courier_name,o.tracking_url,
+        o.created_at,o.updated_at,o.dispatched_at,o.delivered_at,
+        case when p.digits like '254%' then '0'||substr(p.digits,4)
+             when length(p.digits)=9 then '0'||p.digits else p.digits end as phone_match
+      from public.orders o
+      cross join lateral (select regexp_replace(o.customer_phone, '\\D', '', 'g') as digits) p
+      where o.order_number=${numericOrderNumber}
+      limit 1
+    `;
+    const order = rows[0];
+    if (!order || order.phone_match !== normalizedPhone) return error("We could not find an order matching those details.", 404);
+    const [events, items] = await Promise.all([
+      db`select event_type,from_status,to_status,note,created_at from public.order_events where order_id=${order.id}::uuid order by created_at asc limit 50`,
+      db`select product_name,quantity,unit_label,line_total_kes from public.order_items where order_id=${order.id}::uuid order by id`
+    ]);
+    const { phone_match, ...safeOrder } = order;
+    return response({ order: safeOrder, events, items });
+  } catch {
+    return error("Order tracking is temporarily unavailable.", 503);
+  }
+}
+
 async function orders(request, method, auth) {
   if (method === "GET") {
     try {
@@ -205,6 +239,7 @@ export default {
     }});
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
+    if (path.endsWith("/api/track") && request.method === "POST") return trackOrder(request);
     const auth = await requireStaff(request);
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);

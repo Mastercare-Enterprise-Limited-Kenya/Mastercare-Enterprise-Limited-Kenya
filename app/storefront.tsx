@@ -225,6 +225,7 @@ export default function Storefront() {
             <button type="submit" aria-label="Search catalogue" className="shrink-0 rounded-r-xl bg-[#D97706] px-4 text-white transition hover:bg-[#B45309]"><Icon name="search" /></button>
           </form>
           <div className="hidden items-center gap-2 xl:flex">
+            <a href="/track/" className="flex items-center gap-2 rounded-full border border-[#FACC15]/50 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20">Track order</a>
             <a href="https://wa.me/254742077375" target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full border border-[#FACC15]/50 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20"><Icon name="message" className="h-4 w-4 text-[#FACC15]"/> WhatsApp</a>
             <a href="tel:+254742077375" className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/10"><Icon name="phone" className="h-4 w-4 text-[#FACC15]"/> 0742 077 375</a>
           </div>
@@ -313,7 +314,7 @@ export default function Storefront() {
     </section>
 
     <footer className="bg-[#052E16] px-4 py-8 text-center text-[10px] leading-6 text-white/70">
-      <a href="#home" className="mx-auto mb-3 inline-flex rounded-xl bg-white/95 px-3 py-2"><img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[58px] w-auto object-contain sm:h-[68px]"/></a><p className="mt-1">Mfangano Street · +254 742 077 375 · info@mastercareenterpriselimitedkenya.com</p><p className="mt-3">Always read and follow the supplied product label. Verify PCPB registration and permitted uses for crop-protection products before purchase or application.</p><p className="mt-2">© {new Date().getFullYear()} Mastercare Enterprises Limited Kenya.</p>
+      <a href="#home" className="mx-auto mb-3 inline-flex rounded-xl bg-white/95 px-3 py-2"><img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[58px] w-auto object-contain sm:h-[68px]"/></a><p className="mt-1">Mfangano Street · +254 742 077 375 · info@mastercareenterpriselimitedkenya.com</p><p className="mt-2"><a href="/track/" className="font-bold text-[#FACC15] underline underline-offset-4">Track your order</a></p><p className="mt-3">Always read and follow the supplied product label. Verify PCPB registration and permitted uses for crop-protection products before purchase or application.</p><p className="mt-2">© {new Date().getFullYear()} Mastercare Enterprises Limited Kenya.</p>
     </footer>
 
     <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#CA8A04]/40 bg-[#14532D] px-1 py-2 text-[#FACC15] shadow-[0_-5px_25px_rgba(0,0,0,.15)] md:hidden">
