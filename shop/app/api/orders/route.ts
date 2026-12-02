@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/neon";
 
 export const runtime = "nodejs";
+// Order persistence and line-item creation are delegated to one Neon transaction function.
 const cors = () => ({
   "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "https://mastercareenterpriselimitedkenya.com",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
