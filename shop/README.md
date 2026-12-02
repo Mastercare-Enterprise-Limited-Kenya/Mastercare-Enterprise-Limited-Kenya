@@ -53,3 +53,36 @@ Deploy the `shop/` directory as a separate Next.js project on a Node-compatible 
 - Add order confirmation SMS/email, customer order tracking, inventory reservation and stock decrement on confirmed payment.
 - Complete Safaricom production onboarding and test failed, cancelled, duplicate and late callbacks.
 - Review Kenyan consumer/data protection and applicable agrochemical product/advertising requirements.
+
+
+## Commerce Studio (Neon + ImageKit)
+
+The product catalogue is managed in **Commerce Studio** at `/admin/products`. Staff authentication remains on the existing Supabase Auth provider; the catalogue, product pricing, stock metadata, SEO fields, promotions and media index are stored in Neon. Image binaries are uploaded to ImageKit, and only their delivery URLs/metadata are stored in Neon.
+
+### Required environment variables
+
+Add these to the shop's server deployment (never expose private keys with a `NEXT_PUBLIC_` prefix):
+
+- `DATABASE_URL` — Neon connection string for the shop's catalogue database. Use the development branch connection string for preview deployments and the production branch connection string for production.
+- `IMAGEKIT_PRIVATE_KEY` — server-only ImageKit private key used by the secure upload endpoint.
+- `IMAGEKIT_PUBLIC_KEY` and `IMAGEKIT_URL_ENDPOINT` — keep available for future ImageKit client-side delivery/transform features.
+- Existing Supabase URL, anon key and service-role key remain required for staff login and order operations.
+
+### Neon schema
+
+Apply `shop/neon/migrations/001_commerce_catalogue.sql` to the Neon branch used by the deployment. It creates products, categories, variants, promotions, media metadata and catalogue audit tables. The migration has already been applied to the isolated `commerce-admin-v2-work` development branch; it has **not** been applied to production.
+
+### Product publishing
+
+1. Sign in at `/admin` with an existing authorized staff account.
+2. Open **Products** in Commerce Studio.
+3. Add product details, SKU, category, brand, descriptions, pack size, selling price, optional compare-at price, internal cost price, inventory threshold, tags and SEO metadata.
+4. Upload one or more JPG/PNG/WebP/AVIF photos. Uploads are validated server-side and sent to ImageKit.
+5. Save as draft or choose **Publish live**. Published products are returned by `/api/products` and appear in the customer-facing shop catalogue; drafts and archived products remain hidden.
+6. Use Marketing & Promotions to schedule on-site announcements and discount campaigns. The discount code is displayed as campaign information; automatic checkout redemption is not enabled yet.
+
+The current public shop is enquiry-led. Product prices are displayed from the Neon catalogue, while customers can add products to an enquiry list. This work does not add a payment provider or turn on M-Pesa checkout.
+
+### Deployment note
+
+The shop is a separate Next.js application under `shop/`; it needs a Node-compatible deployment (the static GitHub Pages root site cannot run these authenticated API routes). Configure the environment variables in the shop hosting project, deploy the PR branch to a preview, and only switch the production environment to the Neon production branch after review and approval.
