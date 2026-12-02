@@ -24,6 +24,7 @@ export type FarmProduct = {
   compliance: string;
   badge?: string;
   icon: string;
+  imageUrl?: string;
 };
 
 export const categories: ProductCategory[] = [
