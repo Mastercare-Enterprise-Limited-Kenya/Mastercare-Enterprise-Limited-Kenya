@@ -11,14 +11,14 @@ export async function POST(req: Request) {
     if (items.some((i: any) => !i.productId || !Number.isInteger(i.quantity) || i.quantity < 1 || i.quantity > 100)) return fail("One or more cart quantities are invalid.");
     const db = getDb(), lines: any[] = [];
     for (const item of items) {
-      const found = await db`select id,name,sku,unit,price_kes,stock_quantity,track_inventory,image_url from public.products where id=${item.productId}::uuid and status='published' limit 1`;
+      const found: any = await db`select id,name,sku,unit,price_kes,stock_quantity,track_inventory,image_url from public.products where id=${item.productId}::uuid and status='published' limit 1`;
       if (!found.length) return fail("A product in your cart is no longer available. Refresh the catalogue and try again.", 409);
       const p = found[0];
       if (p.track_inventory && Number(p.stock_quantity) < item.quantity) return fail("There is not enough stock for " + p.name + ".", 409);
       lines.push({ product: p, quantity: item.quantity, total: Number(p.price_kes) * item.quantity });
     }
     const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
-    const rows = await db`insert into public.orders (customer_name,customer_phone,customer_email,delivery_county,delivery_town,delivery_address,customer_notes,subtotal_kes,delivery_fee_kes,discount_kes,total_kes,payment_method,payment_status,approval_status,order_status)
+    const rows: any = await db`insert into public.orders (customer_name,customer_phone,customer_email,delivery_county,delivery_town,delivery_address,customer_notes,subtotal_kes,delivery_fee_kes,discount_kes,total_kes,payment_method,payment_status,approval_status,order_status)
       values (${c.name.trim()},${c.phone.trim()},${c.email?.trim()||null},${c.county.trim()},${c.town.trim()},${c.address.trim()},${c.notes||""},${subtotal},0,0,${subtotal},${c.payment||"to_be_confirmed"},'pending','pending','awaiting_approval') returning id,order_number`;
     const order = rows[0];
     for (const line of lines) await db`insert into public.order_items (order_id,product_id,product_name,product_sku,image_url,unit_label,quantity,unit_price_kes,line_total_kes)
