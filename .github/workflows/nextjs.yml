@@ -3,6 +3,8 @@ name: Deploy Next.js site to GitHub Pages
 on:
   push:
     branches: ["main"]
+  pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -31,11 +33,14 @@ jobs:
       - name: Build static site
         env:
           NEXT_PUBLIC_SHOP_API_URL: ${{ vars.NEXT_PUBLIC_SHOP_API_URL }}
+          NEXT_PUBLIC_ADMIN_API_URL: ${{ vars.NEXT_PUBLIC_ADMIN_API_URL }}
+          NEXT_PUBLIC_NEON_AUTH_URL: ${{ vars.NEXT_PUBLIC_NEON_AUTH_URL }}
         run: npm run build
       - name: Verify static export
         run: |
           test -f ./out/index.html
           test -f ./out/CNAME
+          test -f ./out/admin/index.html
           echo "Static export verified:"
           find ./out -maxdepth 2 -type f | sort | head -80
       - name: Upload Pages artifact
@@ -44,6 +49,7 @@ jobs:
           path: ./out
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
