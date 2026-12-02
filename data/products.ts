@@ -8,6 +8,7 @@ export type ProductCategory =
 
 export type FarmProduct = {
   id: string;
+  slug?: string;
   name: string;
   brand: string;
   category: ProductCategory;
