@@ -8,6 +8,7 @@ const slugify = (value: string) => value.toLowerCase().trim().normalize("NFKD").
 function validate(b: any) {
   if (!b.name?.trim() || !categories.includes(b.category) || !Number.isSafeInteger(Number(b.price_kes)) || Number(b.price_kes) < 0 || !Number.isSafeInteger(Number(b.stock_quantity)) || Number(b.stock_quantity) < 0 || !b.unit?.trim() || !statuses.includes(b.status || "draft")) return "Add a product name, valid category, price, stock, unit and status.";
   if (b.compare_at_price_kes !== "" && b.compare_at_price_kes != null && (!Number.isSafeInteger(Number(b.compare_at_price_kes)) || Number(b.compare_at_price_kes) < Number(b.price_kes))) return "The regular price must be greater than or equal to the selling price.";
+  if (Array.isArray(b.variants) && b.variants.some((v: any) => !v.label?.trim() || !Number.isSafeInteger(Number(v.price_kes)) || Number(v.price_kes) < 0 || (v.compare_at_price_kes !== "" && v.compare_at_price_kes != null && Number(v.compare_at_price_kes) < Number(v.price_kes)))) return "Complete every pack-size variant with a valid selling price and regular price.";
   return null;
 }
 export async function GET(req: Request) {
