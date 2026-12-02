@@ -207,3 +207,40 @@ select { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .promo-marquee__track { animation: none; transform: none; }
 }
+
+
+/* Prevent promo ticker labels, prices and discount badges from colliding. */
+.promo-marquee__item {
+  box-sizing: border-box;
+  min-width: 0;
+  line-height: 1.2;
+  overflow: hidden;
+}
+.promo-marquee__icon {
+  flex: 0 0 auto;
+  line-height: 1;
+}
+.promo-marquee__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 190px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.promo-marquee__price,
+.promo-marquee__deal {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.promo-marquee__deal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .promo-marquee__name { max-width: 125px; }
+  .promo-marquee__item { gap: 6px; }
+}
