@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 type Product = [string,string,string,string,string,string];
 type LivePromotion={id:string;headline:string;description:string;code?:string|null;banner_image_url?:string|null};
-type LiveProduct={id:string;name:string;category:string;brand?:string;short_description?:string;description?:string;price_kes:number;compare_at_price_kes?:number|null;stock_quantity:number;track_inventory:boolean;unit:string;images?:{url:string;thumbnailUrl?:string}[];is_featured?:boolean};
+type LiveProduct={id:string;slug:string;name:string;category:string;brand?:string;short_description?:string;description?:string;price_kes:number;compare_at_price_kes?:number|null;stock_quantity:number;track_inventory:boolean;unit:string;images?:{url:string;thumbnailUrl?:string}[];is_featured?:boolean};
 const items:Product[]=[
 ["a1","Insect Control Solutions","Insecticides","Vegetables · Maize · Fruit","🪲","Crop-specific options for managing common insect pests. Confirm registered products and label directions with our team."],
 ["a2","Fungal Disease Protection","Fungicides","Tomatoes · Potatoes · Beans","🍃","Explore options for common fungal disease challenges. Product choice depends on crop and diagnosis."],
