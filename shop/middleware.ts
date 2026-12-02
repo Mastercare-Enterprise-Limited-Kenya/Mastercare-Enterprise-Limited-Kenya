@@ -10,7 +10,7 @@ export async function middleware(request: NextRequest) {
 
   try {
     if (legacyId) {
-      const rows: any = await sql`select slug from public.products where id::text=${legacyId} and status='published' limit 1`;
+      const rows: any = await sql`select slug from public.products where (id::text=${legacyId} or slug=${legacyId}) and status='published' limit 1`;
       if (rows[0]?.slug) {
         url.pathname = `/products/${rows[0].slug}`;
         url.searchParams.delete("id");
