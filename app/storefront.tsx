@@ -180,7 +180,7 @@ export default function Storefront() {
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-wrap items-center gap-2 px-3 py-2.5 sm:px-6 md:flex-nowrap md:gap-3 md:py-3 lg:gap-7">
         <a href="#home" className="flex min-w-0 shrink items-center rounded-xl bg-white/95 px-2 py-1.5 shadow-sm ring-1 ring-[#FACC15]/40" aria-label="Mastercare Enterprises Limited Kenya home">
-          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[42px] w-auto max-w-[min(56vw,230px)] object-contain sm:h-[66px] sm:max-w-[390px] lg:h-[72px] lg:max-w-[420px]" />
+          <img src="/logo.svg" alt="Mastercare Enterprises Limited · Kenya" className="h-[52px] w-auto max-w-[min(62vw,260px)] object-contain sm:h-[76px] sm:max-w-[440px] lg:h-[84px] lg:max-w-[480px]" />
         </a>
         <form className="relative order-last flex w-full min-w-0 basis-full md:order-none md:w-auto md:min-w-0 md:flex-1 md:basis-auto" onSubmit={(e) => { e.preventDefault(); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); }}>
           <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400"><Icon name="search" /></span>
