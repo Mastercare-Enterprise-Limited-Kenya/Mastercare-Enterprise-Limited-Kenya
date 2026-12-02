@@ -48,6 +48,13 @@ export async function PATCH(req: Request) {
         await db`update public.orders set order_status=${nextStatus},dispatched_at=case when ${nextStatus}='dispatched' then coalesce(dispatched_at,now()) else dispatched_at end,delivered_at=case when ${nextStatus}='delivered' then coalesce(delivered_at,now()) else delivered_at end,updated_at=now() where id=${b.id}::uuid`;
         note = note || ("Order status changed to " + nextStatus + ".");
       }
+    } else if (b.action === "pricing") {
+      if (order.approval_status !== "pending") return NextResponse.json({ error: "Order pricing can only be changed before approval." }, { status: 409 });
+      const deliveryFee = Number(b.delivery_fee_kes), discount = Number(b.discount_kes);
+      if (!Number.isSafeInteger(deliveryFee) || deliveryFee < 0 || !Number.isSafeInteger(discount) || discount < 0 || discount > order.subtotal_kes + deliveryFee) return NextResponse.json({ error: "Enter valid delivery and discount amounts." }, { status: 400 });
+      nextStatus = order.order_status;
+      await db`update public.orders set delivery_fee_kes=${deliveryFee},discount_kes=${discount},total_kes=subtotal_kes+${deliveryFee}-${discount},updated_at=now() where id=${b.id}::uuid`;
+      note = "Order pricing updated: delivery " + deliveryFee + " KES; discount " + discount + " KES.";
     } else if (b.action === "tracking") {
       await db`update public.orders set tracking_number=${b.tracking_number||null},courier_name=${b.courier_name||null},tracking_url=${b.tracking_url||null},updated_at=now() where id=${b.id}::uuid`;
       note = "Delivery tracking details updated.";
