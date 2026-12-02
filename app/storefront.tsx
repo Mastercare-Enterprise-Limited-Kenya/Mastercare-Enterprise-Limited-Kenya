@@ -117,7 +117,7 @@ export default function Storefront() {
         const live: FarmProduct[] = data.products.map((p: any) => ({
           id: p.id, name: p.name, brand: p.brand || "Mastercare", category: categories.includes(p.category as any) ? p.category : "Herbicides",
           activeIngredient: p.short_description || "", crops: Array.isArray(p.tags) ? p.tags : [], targets: [],
-          packSizes: [{ label: p.unit || "piece", price: Number(p.price_kes), originalPrice: Number(p.compare_at_price_kes || p.price_kes) }],
+          packSizes: Array.isArray(p.variants) && p.variants.length ? p.variants.map((v: any) => ({ label: v.label, price: Number(v.price_kes), originalPrice: Number(v.compare_at_price_kes || v.price_kes) })) : [{ label: p.unit || "piece", price: Number(p.price_kes), originalPrice: Number(p.compare_at_price_kes || p.price_kes) }],
           stock: Number(p.stock_quantity) > 5 ? "In stock" : Number(p.stock_quantity) > 0 ? "Low stock" : "Enquire",
           rating: 5, reviews: 0, icon: "🌱", imageUrl: p.image_url || (Array.isArray(p.images) ? (typeof p.images[0] === "string" ? p.images[0] : p.images[0]?.url) : "") || "",
           description: p.description || p.short_description || "", dosage: "Follow the approved product label supplied with the product.",
@@ -180,7 +180,7 @@ export default function Storefront() {
     const apiEndpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
     if (apiEndpoint) {
       try {
-        const response = await fetch(apiEndpoint.replace(/\/$/, "") + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: { name: customer.name, phone: customer.phone, county: customer.county, town: customer.town, address: customer.address, payment: customer.payment, notes: customer.notes }, items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity })) }) });
+        const response = await fetch(apiEndpoint.replace(/\/$/, "") + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: { name: customer.name, phone: customer.phone, county: customer.county, town: customer.town, address: customer.address, payment: customer.payment, notes: customer.notes }, items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity, variantLabel: line.pack })) }) });
         const result = await response.json();
         if (!response.ok) { alert(result.error || "We could not save your order. Please try again."); return; }
         reference = "MCE-" + result.orderNumber;
