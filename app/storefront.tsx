@@ -188,11 +188,11 @@ export default function Storefront() {
     }
     const message = [
       "Hello Mastercare Enterprises Limited Kenya, I would like to confirm this order request:",
-      `Order reference: ${reference}`,
+      `Order reference: ${reference}`,\n      apiEndpoint ? `Track order: ${apiEndpoint.replace(/\\/$/, "")}/track` : "",
       items,
       `Subtotal: ${money(subtotal)}`,
-      `Delivery (${customer.county}): ${money(fee)}`,
-      `TOTAL: ${money(total)}`,
+      `Delivery charge: To be confirmed by Mastercare (${customer.county})`,
+      `Items subtotal: ${money(subtotal)} — delivery confirmed separately`,
       `Customer: ${customer.name}`,
       `Phone: ${customer.phone}`,
       `Delivery location: ${customer.town}, ${customer.county}`,
