@@ -20,12 +20,15 @@ export async function PATCH(req: Request) {
     const db = getDb(), current = await db\`select * from public.orders where id=\${b.id}::uuid limit 1\`;
     if (!current.length) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
-    let nextStatus = order.order_status as string, note = String(b.note || "");
+    let nextStatus = order.order_status as string, note = String(b.note || ""), writeEvent = true;
     if (b.action === "approve") {
       if (order.approval_status !== "pending") return NextResponse.json({ error: "This order has already been reviewed." }, { status: 409 });
+      const result = await db\`select public.approve_commerce_order(\${b.id}::uuid,\${actor}) as result\`;
+      if (result[0]?.result === "insufficient_stock") return NextResponse.json({ error: "Not enough stock remains to approve this order. Update inventory or reject the request." }, { status: 409 });
+      if (result[0]?.result !== "approved") return NextResponse.json({ error: "This order could not be approved." }, { status: 409 });
       nextStatus = "approved";
-      await db\`update public.orders set approval_status='approved',order_status='approved',approved_by=\${actor},approved_at=now(),updated_at=now() where id=\${b.id}::uuid\`;
-      note = "Order approved for fulfilment.";
+      note = "Order approved and inventory reserved.";
+      writeEvent = false;
     } else if (b.action === "reject") {
       if (order.approval_status !== "pending") return NextResponse.json({ error: "This order has already been reviewed." }, { status: 409 });
       if (!note.trim()) return NextResponse.json({ error: "A rejection reason is required." }, { status: 400 });
