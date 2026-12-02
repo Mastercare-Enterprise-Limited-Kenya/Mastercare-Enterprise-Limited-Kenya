@@ -1,4 +1,5 @@
 "use client";
+import "./admin.css";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { authClient } from "@/lib/auth/client";
