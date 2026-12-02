@@ -6,7 +6,7 @@ const statuses = ["approved","processing","packed","dispatched","delivered","can
 export async function GET(req: Request) {
   const auth = await requireStaff(req, ["admin","manager","fulfilment"]); if ("error" in auth) return auth.error;
   try {
-    const rows = await getDb()`select o.*,
+    const rows: any = await getDb()`select o.*,
       coalesce((select json_agg(json_build_object('id',i.id,'product_name',i.product_name,'product_sku',i.product_sku,'image_url',i.image_url,'unit_label',i.unit_label,'quantity',i.quantity,'unit_price_kes',i.unit_price_kes,'line_total_kes',i.line_total_kes) order by i.id) from public.order_items i where i.order_id=o.id),'[]'::json) as order_items,
       coalesce((select json_agg(json_build_object('event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,'note',e.note,'actor',e.actor,'created_at',e.created_at) order by e.created_at desc) from public.order_events e where e.order_id=o.id),'[]'::json) as events
       from public.orders o order by o.created_at desc limit 300`;
@@ -17,13 +17,13 @@ export async function PATCH(req: Request) {
   const auth = await requireStaff(req, ["admin","manager","fulfilment"]); if ("error" in auth) return auth.error;
   try {
     const b = await req.json(); if (!b.id || !b.action) return NextResponse.json({ error: "Order and action are required." }, { status: 400 });
-    const db = getDb(), current = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
+    const db = getDb(), current: any = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
     if (!current.length) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
     let nextStatus = order.order_status as string, note = String(b.note || ""), writeEvent = true;
     if (b.action === "approve") {
       if (order.approval_status !== "pending") return NextResponse.json({ error: "This order has already been reviewed." }, { status: 409 });
-      const result = await db`select public.approve_commerce_order(${b.id}::uuid,${actor}) as result`;
+      const result: any = await db`select public.approve_commerce_order(${b.id}::uuid,${actor}) as result`;
       if (result[0]?.result === "insufficient_stock") return NextResponse.json({ error: "Not enough stock remains to approve this order. Update inventory or reject the request." }, { status: 409 });
       if (result[0]?.result !== "approved") return NextResponse.json({ error: "This order could not be approved." }, { status: 409 });
       nextStatus = "approved";
@@ -40,7 +40,7 @@ export async function PATCH(req: Request) {
       if (["delivered","cancelled"].includes(order.order_status)) return NextResponse.json({ error: "This order is already closed." }, { status: 409 });
       nextStatus = b.order_status;
       if (nextStatus === "cancelled") {
-        const result = await db`select public.cancel_commerce_order(${b.id}::uuid,${actor},${note}) as result`;
+        const result: any = await db`select public.cancel_commerce_order(${b.id}::uuid,${actor},${note}) as result`;
         if (result[0]?.result !== "cancelled") return NextResponse.json({ error: "This order could not be cancelled." }, { status: 409 });
         note = note || "Order cancelled and reserved inventory released.";
         writeEvent = false;
