@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 type ProductInput = {
   id?: string; sku?: string; name?: string; slug?: string; category?: string; brand?: string;
   short_description?: string; description?: string; price_kes?: number | string;
-  compare_at_price_kes?: number | string | null; cost_price_kes?: number | string | null;
+  compare_at_price_kes?: number | string | null; cost_price_kes?: number | string | null; active?: boolean;
   stock_quantity?: number | string; low_stock_threshold?: number | string; track_inventory?: boolean;
   unit?: string; status?: "draft" | "published" | "archived"; is_featured?: boolean;
   images?: Array<{url:string;thumbnailUrl?:string;fileId?:string;name?:string;alt?:string}>;
@@ -21,6 +21,7 @@ function validate(b:ProductInput) {
   if (!b.name?.trim() || !b.category?.trim() || !b.unit?.trim()) return "Add a product name, category and selling unit.";
   if (!Number.isSafeInteger(price) || price < 0) return "Enter a valid selling price in KES.";
   if (!Number.isSafeInteger(stock) || stock < 0) return "Stock quantity must be zero or more.";
+  if (b.cost_price_kes !== null && b.cost_price_kes !== undefined && b.cost_price_kes !== "" && (!Number.isSafeInteger(integer(b.cost_price_kes,-1)) || integer(b.cost_price_kes,-1)<0)) return "Cost price must be a valid non-negative KES amount.";
   if (b.compare_at_price_kes !== null && b.compare_at_price_kes !== undefined && b.compare_at_price_kes !== "") {
     const compare=integer(b.compare_at_price_kes,-1);
     if (!Number.isSafeInteger(compare) || compare <= price) return "The compare-at price must be higher than the selling price.";
@@ -35,7 +36,7 @@ const values=(b:ProductInput)=>[
   integer(b.price_kes), b.compare_at_price_kes === "" || b.compare_at_price_kes == null ? null : integer(b.compare_at_price_kes),
   b.cost_price_kes === "" || b.cost_price_kes == null ? null : integer(b.cost_price_kes),
   integer(b.stock_quantity), integer(b.low_stock_threshold,5), b.track_inventory !== false,
-  b.unit!.trim(), b.status || "draft", b.is_featured === true, JSON.stringify(b.images || []),
+  b.unit!.trim(), b.status || (b.active === true ? "published" : "draft"), b.is_featured === true, JSON.stringify(b.images || []),
   (b.tags || []).filter(t=>typeof t==="string").map(t=>t.trim()).filter(Boolean).slice(0,30),
   b.seo_title?.trim() || "", b.seo_description?.trim() || ""
 ];
