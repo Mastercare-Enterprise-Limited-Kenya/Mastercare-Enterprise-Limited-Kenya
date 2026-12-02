@@ -39,8 +39,15 @@ export async function PATCH(req: Request) {
       if (order.approval_status !== "approved") return NextResponse.json({ error: "Approve the order before fulfilment." }, { status: 409 });
       if (["delivered","cancelled"].includes(order.order_status)) return NextResponse.json({ error: "This order is already closed." }, { status: 409 });
       nextStatus = b.order_status;
-      await db`update public.orders set order_status=${nextStatus},dispatched_at=case when ${nextStatus}='dispatched' then coalesce(dispatched_at,now()) else dispatched_at end,delivered_at=case when ${nextStatus}='delivered' then coalesce(delivered_at,now()) else delivered_at end,updated_at=now() where id=${b.id}::uuid`;
-      note = note || ("Order status changed to " + nextStatus + ".");
+      if (nextStatus === "cancelled") {
+        const result = await db`select public.cancel_commerce_order(${b.id}::uuid,${actor},${note}) as result`;
+        if (result[0]?.result !== "cancelled") return NextResponse.json({ error: "This order could not be cancelled." }, { status: 409 });
+        note = note || "Order cancelled and reserved inventory released.";
+        writeEvent = false;
+      } else {
+        await db`update public.orders set order_status=${nextStatus},dispatched_at=case when ${nextStatus}='dispatched' then coalesce(dispatched_at,now()) else dispatched_at end,delivered_at=case when ${nextStatus}='delivered' then coalesce(delivered_at,now()) else delivered_at end,updated_at=now() where id=${b.id}::uuid`;
+        note = note || ("Order status changed to " + nextStatus + ".");
+      }
     } else if (b.action === "tracking") {
       await db`update public.orders set tracking_number=${b.tracking_number||null},courier_name=${b.courier_name||null},tracking_url=${b.tracking_url||null},updated_at=now() where id=${b.id}::uuid`;
       note = "Delivery tracking details updated.";
