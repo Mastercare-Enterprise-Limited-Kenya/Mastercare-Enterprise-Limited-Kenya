@@ -18,20 +18,20 @@ A separate Next.js application for Mastercare's staff commerce workspace and cus
 - Order submission revalidates published products, pack-size prices and stock in Neon. Order header, line items and initial event are created atomically.
 - Staff order approval/rejection, stock reservation on approval, fulfilment stages, courier/tracking details, cancellation and stock release, and an order-event audit trail.
 - Customer tracking page at `/track`, requiring both order number and the full checkout phone number.
-- Existing Supabase staff sign-in is retained to preserve current staff accounts and roles. This commerce workflow does not require M-Pesa.
+- Staff sign-in uses Neon Managed Auth (Better Auth). Admin authorization is checked against each account's role in the Neon `neon_auth.user` table.
 
 ## Local development
 
 1. Install Node.js 20.9+ and run `npm install` in this directory.
 2. Copy `.env.example` to `.env.local` and configure the required server values.
 3. Apply `neon/migrations/001_commerce.sql`, `002_order_stock_safety.sql` and `003_product_seo_slugs.sql` to the intended Neon database branch, in order.
-4. Ensure staff users already exist in Supabase Auth and their `profiles.role` is `admin`, `manager`, or `fulfilment`.
+4. Create staff accounts in Neon Auth and assign the `admin` role in Neon Auth. Do not grant admin access from browser-side signup.
 5. Run `npm run dev` and open `http://localhost:3000/admin`.
 
 ## Environment
 
 - `DATABASE_URL`: Neon pooled connection string for this app's target branch.
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: existing staff identity provider. The service-role key must remain server-only.
+- `NEXT_PUBLIC_NEON_AUTH_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`: Neon Managed Auth endpoints. The JWKS URL and issuer are used by the server to validate signed access tokens.
 - `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`: ImageKit upload configuration. The private key must remain server-only.
 - `PUBLIC_SITE_ORIGIN`: exact origin of the public static website, used for API CORS.
 - `SHOP_PUBLIC_ORIGIN`: exact public origin serving this Next.js shop app; used for canonical URLs, Open Graph URLs and the XML sitemap.
@@ -58,4 +58,4 @@ The initial order total is the product subtotal. Delivery fees are confirmed by 
 
 ## Security notes
 
-Staff API routes verify the Supabase access token and allowed staff role on every request. Public tracking requires a full normalized phone-number match. Public catalogue and order endpoints expose only published catalogue fields and customer-safe tracking details. Keep all database, Supabase service-role and ImageKit private credentials in server-side environment variables.
+Staff API routes verify Neon Auth JWT signatures against the branch JWKS and check the account role in Neon on every request. Public tracking requires a full normalized phone-number match. Public catalogue and order endpoints expose only published catalogue fields and customer-safe tracking details. Keep the Neon database URL and ImageKit private key in server-side environment variables.
