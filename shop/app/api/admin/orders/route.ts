@@ -17,6 +17,7 @@ export async function PATCH(req: Request) {
   const auth = await requireStaff(req, ["admin","manager","fulfilment"]); if ("error" in auth) return auth.error;
   try {
     const b = await req.json(); if (!b.id || !b.action) return NextResponse.json({ error: "Order and action are required." }, { status: 400 });
+    if (["approve","reject","pricing"].includes(b.action) && !["admin","manager"].includes(auth.profile.role)) return NextResponse.json({ error: "Only an administrator or manager can review orders or change pricing." }, { status: 403 });
     const db = getDb(), current: any = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
     if (!current.length) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
