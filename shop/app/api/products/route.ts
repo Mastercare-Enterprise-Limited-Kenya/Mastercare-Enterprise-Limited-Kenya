@@ -1,11 +1,12 @@
-import {NextResponse} from "next/server";
-import {createClient} from "@supabase/supabase-js";
-export const runtime="nodejs";
-export async function GET(){
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
- if(!url||!key)return NextResponse.json({products:[]});
- const db=createClient(url,key,{auth:{persistSession:false}});
- const {data,error}=await db.from("products").select("id,name,category,price_kes,unit,description,slug,image_url,stock_quantity").eq("active",true).gt("stock_quantity",0).order("name");
- if(error)return NextResponse.json({error:"Could not load catalogue."},{status:500});
- return NextResponse.json({products:data||[]});
+import { NextResponse } from "next/server";
+import { getDb } from "@/lib/neon";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+const cors = () => ({ "Access-Control-Allow-Origin": process.env.PUBLIC_SITE_ORIGIN || "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store" });
+export async function OPTIONS() { return new NextResponse(null, { status: 204, headers: cors() }); }
+export async function GET() {
+  try {
+    const products = await getDb()\`select id,name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,unit,stock_quantity,images,image_url,featured,tags from public.products where status='published' order by featured desc,name asc\`;
+    return NextResponse.json({ products }, { headers: cors() });
+  } catch { return NextResponse.json({ error: "Catalogue is temporarily unavailable." }, { status: 503, headers: cors() }); }
 }
