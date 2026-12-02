@@ -69,3 +69,16 @@ The commerce dashboard uses Neon Postgres for products, inventory, customer orde
 Only products explicitly marked Published are returned by the public catalogue API. Customer orders are created in Neon with pending approval; staff can approve/reject them, record courier and tracking details, and move approved orders through fulfilment. Customer tracking is available at \`/track\` using the order number and checkout phone number.
 
 Delivery fees are not guessed: the initial order workflow stores zero delivery fee and allows staff to confirm delivery costs before approval. No M-Pesa integration is required for this workflow.
+
+
+### Hosting the shop application
+
+The public company website is static GitHub Pages, so it cannot execute the Next.js API routes used by the admin, ImageKit signing, catalogue API and order workflow. Deploy the \`shop/\` Next.js application to a Node-capable host such as Vercel:
+
+- Create a Vercel project from this repository and set **Root Directory** to \`shop\`.
+- Add the variables in \`shop/.env.example\` to the Vercel Production environment.
+- Apply the Neon migration to the production branch before opening the admin.
+- Use the deployed shop origin as the GitHub repository Actions variable \`NEXT_PUBLIC_SHOP_API_URL\`, then rebuild the GitHub Pages site.
+- The admin is served from the shop origin at \`/admin\`; customer order tracking is at \`/track\`.
+
+The Vercel deployment is intentionally not configured automatically here because the project must be linked to the correct hosting account and production domain first.
