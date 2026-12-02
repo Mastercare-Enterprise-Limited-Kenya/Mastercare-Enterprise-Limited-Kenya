@@ -116,3 +116,95 @@ revoke all on function public.cancel_commerce_order(uuid,text,text) from public;
 
 -- Product pack sizes / variants with their own pricing (shared stock ledger).
 alter table public.products add column if not exists variants jsonb not null default '[]'::jsonb;
+
+
+-- Create an order and all its line items atomically after revalidating live prices and stock.
+create or replace function public.create_commerce_order(p_payload jsonb)
+returns table(order_id uuid, order_number bigint, total_kes integer)
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_customer jsonb := p_payload->'customer';
+  v_item jsonb;
+  v_product public.products%rowtype;
+  v_variant jsonb;
+  v_lines jsonb := '[]'::jsonb;
+  v_qty integer;
+  v_price integer;
+  v_label text;
+  v_subtotal integer := 0;
+  v_order_id uuid;
+  v_order_number bigint;
+  v_item_count integer;
+begin
+  if coalesce(v_customer->>'name','')='' or coalesce(v_customer->>'phone','')='' or
+     coalesce(v_customer->>'county','')='' or coalesce(v_customer->>'town','')='' or
+     coalesce(v_customer->>'address','')='' then
+    raise exception 'missing_customer_details';
+  end if;
+  if jsonb_typeof(p_payload->'items') <> 'array' then raise exception 'invalid_items'; end if;
+  select count(*) into v_item_count from jsonb_array_elements(p_payload->'items');
+  if v_item_count < 1 or v_item_count > 30 then raise exception 'invalid_item_count'; end if;
+
+  -- Lock product rows in a stable order to prevent concurrent orders overselling stock.
+  perform p.id from public.products p
+  join (select distinct (x->>'productId')::uuid as id
+        from jsonb_array_elements(p_payload->'items') x) requested on requested.id=p.id
+  order by p.id for update of p;
+
+  if exists (
+    select 1 from (
+      select (x->>'productId')::uuid as product_id,
+             sum((x->>'quantity')::integer)::integer as qty
+      from jsonb_array_elements(p_payload->'items') x
+      group by (x->>'productId')::uuid
+    ) q left join public.products p on p.id=q.product_id
+    where p.id is null or p.status <> 'published' or
+          (p.track_inventory and p.stock_quantity < q.qty)
+  ) then raise exception 'product_unavailable_or_insufficient_stock'; end if;
+
+  for v_item in select value from jsonb_array_elements(p_payload->'items') loop
+    v_qty := (v_item->>'quantity')::integer;
+    if v_qty < 1 or v_qty > 100 then raise exception 'invalid_quantity'; end if;
+    select * into v_product from public.products
+      where id=(v_item->>'productId')::uuid and status='published';
+    if not found then raise exception 'product_unavailable'; end if;
+    v_variant := null;
+    if jsonb_typeof(v_product.variants)='array' and jsonb_array_length(v_product.variants)>0 then
+      select value into v_variant from jsonb_array_elements(v_product.variants)
+      where value->>'label'=v_item->>'variantLabel' limit 1;
+      if v_variant is null then raise exception 'invalid_variant'; end if;
+    end if;
+    v_price := coalesce((v_variant->>'price_kes')::integer,v_product.price_kes);
+    v_label := coalesce(v_variant->>'label',v_product.unit);
+    v_subtotal := v_subtotal + v_price*v_qty;
+    v_lines := v_lines || jsonb_build_array(jsonb_build_object(
+      'product_id',v_product.id,'product_name',v_product.name,'product_sku',v_product.sku,
+      'image_url',v_product.image_url,'unit_label',v_label,'quantity',v_qty,
+      'unit_price_kes',v_price,'line_total_kes',v_price*v_qty
+    ));
+  end loop;
+
+  insert into public.orders(customer_name,customer_phone,customer_email,delivery_county,delivery_town,
+    delivery_address,customer_notes,subtotal_kes,delivery_fee_kes,discount_kes,total_kes,
+    payment_method,payment_status,approval_status,order_status)
+  values(v_customer->>'name',v_customer->>'phone',nullif(v_customer->>'email',''),
+    v_customer->>'county',v_customer->>'town',v_customer->>'address',
+    coalesce(v_customer->>'notes',''),v_subtotal,0,0,v_subtotal,
+    coalesce(nullif(v_customer->>'payment',''),'to_be_confirmed'),
+    'pending','pending','awaiting_approval')
+  returning id,orders.order_number into v_order_id,v_order_number;
+
+  for v_item in select value from jsonb_array_elements(v_lines) loop
+    insert into public.order_items(order_id,product_id,product_name,product_sku,image_url,
+      unit_label,quantity,unit_price_kes,line_total_kes)
+    values(v_order_id,(v_item->>'product_id')::uuid,v_item->>'product_name',v_item->>'product_sku',
+      v_item->>'image_url',v_item->>'unit_label',(v_item->>'quantity')::integer,
+      (v_item->>'unit_price_kes')::integer,(v_item->>'line_total_kes')::integer);
+  end loop;
+  insert into public.order_events(order_id,event_type,to_status,note,actor)
+    values(v_order_id,'created','awaiting_approval','Customer submitted an order for staff review.','customer');
+  return query select v_order_id,v_order_number,v_subtotal;
+end;
+$$;
+revoke all on function public.create_commerce_order(jsonb) from public;
