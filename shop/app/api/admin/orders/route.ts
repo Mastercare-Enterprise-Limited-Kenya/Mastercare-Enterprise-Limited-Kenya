@@ -45,7 +45,7 @@ export async function PATCH(req: Request) {
       await db`update public.orders set tracking_number=${b.tracking_number||null},courier_name=${b.courier_name||null},tracking_url=${b.tracking_url||null},updated_at=now() where id=${b.id}::uuid`;
       note = "Delivery tracking details updated.";
     } else return NextResponse.json({ error: "Unsupported order action." }, { status: 400 });
-    await db`insert into public.order_events (order_id,event_type,from_status,to_status,note,actor) values (${b.id}::uuid,${b.action},${order.order_status},${nextStatus},${note},${actor})`;
+    if (writeEvent) await db`insert into public.order_events (order_id,event_type,from_status,to_status,note,actor) values (${b.id}::uuid,${b.action},${order.order_status},${nextStatus},${note},${actor})`;
     return NextResponse.json({ ok: true });
   } catch { return NextResponse.json({ error: "Could not update this order." }, { status: 500 }); }
 }
