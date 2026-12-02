@@ -21,7 +21,7 @@ export default function AdminPage(){
  const [busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[progress,setProgress]=useState(0),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const [tracking,setTracking]=useState<Record<string,any>>({}),[pricing,setPricing]=useState<Record<string,any>>({}),[canManageProducts,setCanManageProducts]=useState(true);
  useEffect(()=>{authClient.getSession().then(async({data,error})=>{if(error)throw error;if(data?.user){const jwt=await authClient.token();if(jwt.error)throw jwt.error;setToken(jwt.data?.token||null);}else setToken(null);}).catch(e=>setError(e instanceof Error?e.message:"Unable to initialize sign-in."));},[]);
- async function api(path:string,method="GET",body?:unknown){if(!token)throw new Error("Your session has expired. Sign in again.");const r=await fetch(`${ADMIN_API_URL}${path}`,{method,credentials:"omit",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed.");return d;}
+ async function api(path:string,method="GET",body?:unknown){if(!ADMIN_API_URL)throw new Error("Admin API is not configured. The Neon Function URL must be set in the GitHub Pages build.");if(!token)throw new Error("Your session has expired. Sign in again.");const r=await fetch(`${ADMIN_API_URL}${path}`,{method,credentials:"omit",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed.");return d;}
  async function refresh(){if(!token)return;try{const orderResult=await api("/api/admin/orders");setOrders(orderResult.orders||[]);try{const productResult=await api("/api/admin/products");setProducts(productResult.products||[]);setCanManageProducts(true);}catch{setProducts([]);setCanManageProducts(false);}}catch(e){setError(e instanceof Error?e.message:"Could not load orders.");}}
  useEffect(()=>{refresh();},[token]);
  async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const {error}=await authClient.signIn.email({email,password});if(error)throw error;const jwt=await authClient.token();if(jwt.error)throw jwt.error;setToken(jwt.data?.token||null);}catch(e){setError(e instanceof Error?e.message:"Sign in failed.");}finally{setBusy(false);}}
@@ -33,6 +33,7 @@ export default function AdminPage(){
   if(!draft.name?.trim()){setError("Enter the product title before uploading photos.");return;}
   setUploading(true);setError("");
   try{
+    if(!ADMIN_API_URL)throw new Error("Admin API is not configured. The Neon Function URL must be set in the GitHub Pages build.");
     const authUrl=ADMIN_API_URL+"/api/admin/media-auth?title="+encodeURIComponent(draft.name)+"&productId="+encodeURIComponent(draft.id||"");
     const authResponse=await fetch(authUrl,{credentials:"omit",headers:{Authorization:"Bearer "+token}});
     const auth=await authResponse.json();
