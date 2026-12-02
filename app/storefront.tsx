@@ -110,7 +110,7 @@ export default function Storefront() {
   useEffect(() => {
     const endpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
     if (!endpoint) return;
-    fetch(endpoint.replace(/\\/$/, "") + "/api/products")
+    fetch(endpoint.replace(/\/$/, "") + "/api/products")
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Catalogue unavailable")))
       .then((data) => {
         if (!Array.isArray(data.products)) return;
@@ -180,7 +180,7 @@ export default function Storefront() {
     const apiEndpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
     if (apiEndpoint) {
       try {
-        const response = await fetch(apiEndpoint.replace(/\\/$/, "") + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: { name: customer.name, phone: customer.phone, county: customer.county, town: customer.town, address: customer.address, payment: customer.payment, notes: customer.notes }, items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity })) }) });
+        const response = await fetch(apiEndpoint.replace(/\/$/, "") + "/api/orders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: { name: customer.name, phone: customer.phone, county: customer.county, town: customer.town, address: customer.address, payment: customer.payment, notes: customer.notes }, items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity })) }) });
         const result = await response.json();
         if (!response.ok) { alert(result.error || "We could not save your order. Please try again."); return; }
         reference = "MCE-" + result.orderNumber;
