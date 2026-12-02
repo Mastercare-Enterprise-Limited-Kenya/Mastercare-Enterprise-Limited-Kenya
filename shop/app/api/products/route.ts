@@ -1,11 +1,21 @@
 import {NextResponse} from "next/server";
-import {createClient} from "@supabase/supabase-js";
+import {getNeonPool} from "@/lib/neon";
 export const runtime="nodejs";
-export async function GET(){
- const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
- if(!url||!key)return NextResponse.json({products:[]});
- const db=createClient(url,key,{auth:{persistSession:false}});
- const {data,error}=await db.from("products").select("id,name,category,price_kes,unit,description,slug,image_url,stock_quantity").eq("active",true).gt("stock_quantity",0).order("name");
- if(error)return NextResponse.json({error:"Could not load catalogue."},{status:500});
- return NextResponse.json({products:data||[]});
+export const dynamic="force-dynamic";
+export async function GET(req:Request) {
+  try {
+    const params:unknown[]=[]; let where="status='published' AND (published_at IS NULL OR published_at<=now())";
+    const search=new URL(req.url).searchParams;
+    const category=search.get("category")?.trim(), q=search.get("q")?.trim();
+    if(category){params.push(category);where+=" AND category=$"+params.length;}
+    if(q){params.push("%"+q.replace(/[%_]/g,"\\$&")+"%");where+=" AND (name ILIKE $"+params.length+" OR brand ILIKE $"+params.length+" OR short_description ILIKE $"+params.length+" OR category ILIKE $"+params.length+")";}
+    const {rows}=await getNeonPool().query(
+      `SELECT id,sku,name,slug,category,brand,short_description,description,price_kes,compare_at_price_kes,
+      stock_quantity,track_inventory,unit,images,tags,is_featured,published_at
+      FROM public.products WHERE ${where} ORDER BY is_featured DESC,name ASC`,params);
+    return NextResponse.json({products:rows},{headers:{"Cache-Control":"no-store, max-age=0"}});
+  } catch(e) {
+    console.error("Public catalogue load failed",e);
+    return NextResponse.json({products:[],error:"Catalogue temporarily unavailable."},{status:503,headers:{"Cache-Control":"no-store"}});
+  }
 }
