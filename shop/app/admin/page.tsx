@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createAuthClient } from "@neon/auth";
+import { createAuthClient } from "@neondatabase/auth";
 
 const auth = createAuthClient(process.env.NEXT_PUBLIC_NEON_AUTH_URL!);
 
