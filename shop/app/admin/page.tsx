@@ -15,7 +15,7 @@ export default function AdminHomePage() {
     let active = true;
     auth.getSession().then(({ data }) => {
       if (!active) return;
-      const user = data?.user as (typeof data.user & { role?: string; roles?: string[] }) | undefined;
+      const user = data?.user as { email: string; role?: string; roles?: string[] } | undefined;
       if (!user) {
         router.replace("/admin/login");
         return;
