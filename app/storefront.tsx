@@ -210,6 +210,14 @@ export default function Storefront() {
 
   const navCategories = ["All Products", ...categories];
   const selectCategory = (value: string) => { setCategory(value); setMobileMenu(false); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); };
+  const renderProductGrid = (items: FarmProduct[], compact = false) => (
+    <div className={compact ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"}>
+      {items.map((product) => <ProductCard key={product.id} product={product} selectedPack={selectedPacks[product.id] ?? product.packSizes[0].label} onPack={(pack) => setSelectedPacks((current) => ({ ...current, [product.id]: pack }))} onAdd={() => addToCart(product)} onView={() => setQuickView(product)} />)}
+    </div>
+  );
+  const recommendedProducts = catalogueProducts.slice(0, 8);
+  const popularProducts = [...catalogueProducts].sort((a, b) => (b.reviews - a.reviews) || (b.rating - a.rating)).slice(0, 8);
+  const newArrivals = [...catalogueProducts].slice(-8).reverse();
 
   return <main className="min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
@@ -272,6 +280,11 @@ export default function Storefront() {
       </div>
     </section>
 
+    <section className="mx-auto max-w-[1440px] px-3 pt-7 sm:px-6 sm:pt-10" aria-labelledby="recommended-heading">
+      <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Picked for your needs</p><h2 id="recommended-heading" className="mt-1 text-xl font-black text-[#14532D] sm:text-2xl">Recommended for you</h2></div><a href="#catalog" className="text-xs font-bold text-emerald-800 underline">View all products</a></div>
+      {renderProductGrid(recommendedProducts, true)}
+    </section>
+
     <section id="catalog" className="mx-auto max-w-[1440px] px-3 py-9 sm:px-6 sm:py-12">
       <section className="mb-8">
         <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Browse the range</p><h2 className="mt-1 text-xl font-black text-[#14532D] sm:text-2xl">Shop by Category</h2><p className="mt-1 text-xs text-slate-500">Find the right farm essentials for every growing season.</p></div><span className="hidden text-xs font-semibold text-slate-400 sm:block">6 specialist departments</span></div>
@@ -288,7 +301,11 @@ export default function Storefront() {
           })}
         </div>
       </section>
-      <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div className="mb-10 grid gap-8 lg:grid-cols-2">
+        <section aria-labelledby="popular-heading"><div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Customer favourites</p><h2 id="popular-heading" className="mt-1 text-xl font-black text-[#14532D]">Popular products</h2></div><a href="#all-products" className="text-xs font-bold text-emerald-800 underline">See all</a></div>{renderProductGrid(popularProducts.slice(0, 4), true)}</section>
+        <section aria-labelledby="new-arrivals-heading"><div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#CA8A04]">Just added to the catalogue</p><h2 id="new-arrivals-heading" className="mt-1 text-xl font-black text-[#14532D]">New arrivals</h2></div><a href="#all-products" className="text-xs font-bold text-emerald-800 underline">See all</a></div>{renderProductGrid(newArrivals.slice(0, 4), true)}</section>
+      </div>
+      <div id="all-products" className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-emerald-700">The Mastercare collection</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Shop farm essentials</h2><p className="mt-1 text-xs text-slate-500">Browse products by crop, category or product name.</p></div>
         <span className="text-xs font-semibold text-slate-500">{filtered.length} products found</span>
       </div>
@@ -298,9 +315,7 @@ export default function Storefront() {
         <label className="text-[10px] font-bold text-slate-500">Max price (KES)<select value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-semibold text-slate-800"><option value="15000">Any price</option><option value="1000">Under 1,000</option><option value="3000">Under 3,000</option><option value="6000">Under 6,000</option><option value="10000">Under 10,000</option></select></label>
         <label className="text-[10px] font-bold text-slate-500">Sort by<select value={sort} onChange={(e) => setSort(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-2.5 text-xs font-semibold text-slate-800"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></label>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {filtered.map((product) => <ProductCard key={product.id} product={product} selectedPack={selectedPacks[product.id] ?? product.packSizes[0].label} onPack={(pack) => setSelectedPacks((current) => ({ ...current, [product.id]: pack }))} onAdd={() => addToCart(product)} onView={() => setQuickView(product)} />)}
-      </div>
+      {renderProductGrid(filtered)}
       {filtered.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center"><p className="text-3xl">🔎</p><h3 className="mt-3 font-bold">No matching products</h3><p className="mt-1 text-sm text-slate-500">Try a different search or clear one of your filters.</p><button onClick={() => { setQuery(""); setCategory("All Products"); setCrop("All Crops"); setMaxPrice("15000"); }} className="mt-4 rounded-lg bg-forest px-4 py-2 text-xs font-bold text-white">Clear filters</button></div>}
       <p className="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-[10px] leading-5 text-amber-900"><strong>Product and price notice:</strong> Catalog names, pack options, ratings and prices are illustrative catalogue content for storefront demonstration, not a confirmation of current stock, brand authorization, product registration or a binding offer. Confirm exact product identity, Kenyan PCPB/KEPHIS status where applicable, price, batch and label before payment. Never rely on a web listing as a pesticide dosage instruction.</p>
     </section>
