@@ -90,13 +90,51 @@ const products: Product[] = [
   }
 ];
 
-export function generateStaticParams() {
+async function loadPublishedProducts(): Promise<Product[]> {
+  const endpoint = process.env.NEXT_PUBLIC_ADMIN_API_URL || process.env.NEXT_PUBLIC_SHOP_API_URL;
+  if (!endpoint) return products;
+  try {
+    const response = await fetch(endpoint.replace(/\\/$/, "") + "/api/products", { cache: "force-cache" });
+    if (!response.ok) return products;
+    const data = await response.json();
+    if (!Array.isArray(data.products)) return products;
+    return data.products
+      .filter((item: any) => item && item.slug && item.name)
+      .map((item: any): Product => {
+        const firstImage = Array.isArray(item.images)
+          ? (typeof item.images[0] === "string" ? item.images[0] : item.images[0]?.url)
+          : "";
+        const fallback = products.find((product) => product.slug === item.slug);
+        return {
+          slug: String(item.slug),
+          name: String(item.name),
+          price: Number(item.price_kes || 0),
+          category: String(item.category || fallback?.category || "Other Products"),
+          brand: String(item.brand || fallback?.brand || "Mastercare"),
+          sku: String(item.sku || fallback?.sku || item.slug),
+          unit: String(item.unit || fallback?.unit || "piece"),
+          description: String(item.description || item.short_description || fallback?.description || "Contact Mastercare for full product information."),
+          seoTitle: String(item.seo_title || fallback?.seoTitle || `${item.name} | Mastercare Enterprise Limited Kenya`),
+          seoDescription: String(item.seo_description || fallback?.seoDescription || item.short_description || `View ${item.name} at Mastercare Enterprise Limited Kenya. Enquire about price and availability.`),
+          imageUrl: typeof item.image_url === "string" && item.image_url ? item.image_url : (typeof firstImage === "string" && firstImage ? firstImage : fallback?.imageUrl),
+          imageSource: fallback?.imageSource
+        };
+      });
+  } catch {
+    return products;
+  }
+}
+
+export async function generateStaticParams() {
+  const publishedProducts = await loadPublishedProducts();
+  return publishedProducts.map(({ slug }) => ({ slug }));
+}
   return products.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = (await loadPublishedProducts()).find((item) => item.slug === slug);
   if (!product) return { title: "Product not found | Mastercare", robots: { index: false, follow: false } };
   const url = `${siteUrl}/products/${product.slug}/`;
   return {
