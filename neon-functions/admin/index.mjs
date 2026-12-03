@@ -42,7 +42,7 @@ async function requireStaff(request) {
     const user = rows[0];
     if (!user) return { error: error("Your account could not be found.", 401) };
     if (user.banned) return { error: error("This account has been disabled.", 403) };
-    if (user.role !== "admin") return { error: error("Administrator access is required.", 403) };
+    if (!["admin", "manager", "fulfilment"].includes(user.role)) return { error: error("Authorized staff access is required.", 403) };
     return { user: { id: user.id, email: user.email }, profile: { role: user.role, full_name: user.name } };
   } catch {
     return { error: error("Your session is invalid or expired. Sign in again.", 401) };
@@ -104,7 +104,7 @@ async function orders(request, method, auth) {
         coalesce((select json_agg(json_build_object('id',i.id,'product_name',i.product_name,'product_sku',i.product_sku,'image_url',i.image_url,'unit_label',i.unit_label,'quantity',i.quantity,'unit_price_kes',i.unit_price_kes,'line_total_kes',i.line_total_kes) order by i.id) from public.order_items i where i.order_id=o.id),'[]'::json) as order_items,
         coalesce((select json_agg(json_build_object('event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,'note',e.note,'actor',e.actor,'created_at',e.created_at) order by e.created_at desc) from public.order_events e where e.order_id=o.id),'[]'::json) as events
         from public.orders o order by o.created_at desc limit 300`;
-      return response({ orders: rows });
+      return response({ orders: rows, role: auth.profile.role });
     } catch { return error("Could not load orders from Neon.", 500); }
   }
   if (method !== "PATCH") return error("Method not allowed.", 405);
@@ -112,6 +112,8 @@ async function orders(request, method, auth) {
     const b = await request.json();
     if (!b.id || !b.action) return error("Order and action are required.", 400);
     if (["approve", "reject", "pricing"].includes(b.action) && !["admin", "manager"].includes(auth.profile.role)) return error("Only an administrator or manager can review orders or change pricing.", 403);
+    if (["status", "tracking"].includes(b.action) && !["admin", "manager", "fulfilment"].includes(auth.profile.role)) return error("You are not allowed to update fulfilment.", 403);
+    if (b.action === "status" && b.order_status === "cancelled" && !["admin", "manager"].includes(auth.profile.role)) return error("Only an administrator or manager can cancel an order.", 403);
     const current = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
     if (!current.length) return error("Order not found.", 404);
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
@@ -243,8 +245,14 @@ export default {
     const auth = await requireStaff(request);
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
-    if (path.endsWith("/api/admin/products")) return products(request, request.method);
-    if (path.endsWith("/api/admin/media-auth") && request.method === "GET") return mediaAuth(request);
+    if (path.endsWith("/api/admin/products")) {
+      if (auth.profile.role !== "admin") return error("Administrator access is required to manage products.", 403);
+      return products(request, request.method);
+    }
+    if (path.endsWith("/api/admin/media-auth") && request.method === "GET") {
+      if (auth.profile.role !== "admin") return error("Administrator access is required to upload product media.", 403);
+      return mediaAuth(request);
+    }
     return error("Not found.", 404);
   }
 };
