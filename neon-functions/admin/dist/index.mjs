@@ -37966,7 +37966,7 @@ var require_dist_cjs16 = __commonJS({
     };
     var PutBucketAnalyticsConfigurationCommand = class extends command5(_ep3, _mw4, "PutBucketAnalyticsConfiguration", PutBucketAnalyticsConfiguration$) {
     };
-    var PutBucketCorsCommand = class extends command5(_ep3, _mw3, "PutBucketCors", PutBucketCors$) {
+    var PutBucketCorsCommand2 = class extends command5(_ep3, _mw3, "PutBucketCors", PutBucketCors$) {
     };
     var PutBucketDefaultStorageClassCommand = class extends command5(_ep3, _mw3, "PutBucketDefaultStorageClass", PutBucketDefaultStorageClass$) {
     };
@@ -38211,7 +38211,7 @@ var require_dist_cjs16 = __commonJS({
       PutBucketAccelerateConfigurationCommand,
       PutBucketAclCommand,
       PutBucketAnalyticsConfigurationCommand,
-      PutBucketCorsCommand,
+      PutBucketCorsCommand: PutBucketCorsCommand2,
       PutBucketDefaultStorageClassCommand,
       PutBucketEncryptionCommand,
       PutBucketIntelligentTieringConfigurationCommand,
@@ -39232,7 +39232,7 @@ var require_dist_cjs16 = __commonJS({
     exports.PutBucketAnalyticsConfigurationCommand = PutBucketAnalyticsConfigurationCommand;
     exports.PutBucketAnalyticsConfigurationRequest$ = PutBucketAnalyticsConfigurationRequest$;
     exports.PutBucketCors$ = PutBucketCors$;
-    exports.PutBucketCorsCommand = PutBucketCorsCommand;
+    exports.PutBucketCorsCommand = PutBucketCorsCommand2;
     exports.PutBucketCorsRequest$ = PutBucketCorsRequest$;
     exports.PutBucketDefaultStorageClass$ = PutBucketDefaultStorageClass$;
     exports.PutBucketDefaultStorageClassCommand = PutBucketDefaultStorageClassCommand;
@@ -45890,6 +45890,7 @@ async function createProductImageUploadUrl(request) {
       forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey }
     });
+    await client.send(new import_client_s3.PutBucketCorsCommand({ Bucket: "mastercare", CORSConfiguration: { CORSRules: [{ AllowedOrigins: [allowedOrigin], AllowedMethods: ["PUT", "GET", "HEAD"], AllowedHeaders: ["*"], ExposeHeaders: ["ETag"], MaxAgeSeconds: 3600 }] } }));
     const command5 = new import_client_s3.PutObjectCommand({
       Bucket: "mastercare",
       Key: key,
@@ -45898,7 +45899,7 @@ async function createProductImageUploadUrl(request) {
     });
     const uploadUrl = await (0, import_s3_request_presigner.getSignedUrl)(client, command5, { expiresIn: 600 });
     const publicUrl = endpoint.replace(/\/$/, "") + "/mastercare/" + key.split("/").map(encodeURIComponent).join("/");
-    return response({ uploadUrl, publicUrl, key, headers: { "Content-Type": contentType } });
+    return response({ uploadUrl, publicUrl, key, headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" } });
   } catch {
     return error2("Could not prepare a secure product photo upload. Please retry.", 503);
   }
