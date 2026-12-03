@@ -6078,6 +6078,10 @@ function response(data, status = 200) {
 function error(message2, status) {
   return response({ error: message2 }, status);
 }
+function slugify(value) {
+  const slug = String(value).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug || "product";
+}
 async function requireStaff(request) {
   const header = request.headers.get("authorization") || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
@@ -6287,6 +6291,45 @@ async function products(request, method) {
   }
   return error("Method not allowed.", 405);
 }
+async function githubImageUpload(request) {
+  const token = process.env.GITHUB_CONTENTS_TOKEN;
+  if (!token) return error("GitHub photo storage is not configured yet. The secure GitHub upload token must be added to the Neon adminapi Function.", 503);
+  try {
+    const body = await request.json();
+    const title = String(body.title || "").trim();
+    const contentType = String(body.contentType || "").toLowerCase();
+    const base64 = String(body.base64 || "");
+    const mimeToExt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+    const extension = mimeToExt[contentType];
+    if (!title) return error("Enter the product name before uploading photos.", 400);
+    if (!extension || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) return error("Use a JPEG, PNG, WebP or AVIF image.", 400);
+    const estimatedBytes = Math.floor(base64.length * 3 / 4);
+    if (!base64 || estimatedBytes > 8 * 1024 * 1024) return error("Each photo must be 8 MB or smaller.", 413);
+    const slugRows = await db`select public.generate_unique_product_slug(${title}, null::uuid) as slug`;
+    const slug = slugRows[0]?.slug || slugify(title);
+    const fileName = slug + "-" + Date.now() + "." + extension;
+    const path = "public/products/" + fileName;
+    const responseFromGitHub = await fetch("https://api.github.com/repos/Mastercare-Enterprise-Limited-Kenya/Mastercare-Enterprise-Limited-Kenya/contents/" + path, {
+      method: "PUT",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + token,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: "Add product photo: " + fileName, content: base64, branch: "main" })
+    });
+    const result = await responseFromGitHub.json().catch(() => ({}));
+    if (!responseFromGitHub.ok) {
+      const message2 = responseFromGitHub.status === 401 || responseFromGitHub.status === 403 ? "GitHub rejected the photo-storage credential. Check its repository Contents write permission." : responseFromGitHub.status === 409 ? "GitHub had a temporary conflict while saving the photo. Please retry." : "GitHub could not save the photo (" + responseFromGitHub.status + ").";
+      return error(message2, responseFromGitHub.status >= 500 ? 502 : 400);
+    }
+    const imageUrl = "https://mastercareenterpriselimitedkenya.com/products/" + fileName;
+    return response({ ok: true, path, url: imageUrl, commit: result.commit?.sha || null }, 201);
+  } catch {
+    return error("The photo could not be saved to GitHub. Please retry.", 500);
+  }
+}
 async function mediaAuth(request) {
   const url = new URL(request.url);
   const title = url.searchParams.get("title")?.trim();
@@ -6322,6 +6365,7 @@ var index_default = {
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
     if (path.endsWith("/api/admin/products")) return products(request, request.method);
+    if (path.endsWith("/api/admin/github-image") && request.method === "POST") return githubImageUpload(request);
     if (path.endsWith("/api/admin/media-auth") && request.method === "GET") return mediaAuth(request);
     return error("Not found.", 404);
   }
