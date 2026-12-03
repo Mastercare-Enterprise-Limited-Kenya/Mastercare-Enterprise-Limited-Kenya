@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-const products = [
+type Product = { slug: string; name: string; price: number; category: string; description: string; imageUrl?: string; imageSource?: string };
+
+const products: Product[] = [
   { slug: "septozyme-sewage-treatment-250g", name: "Septozyme Sewage Treatment 250g", price: 4999, category: "Sewage Treatment", description: "Septozyme sewage treatment product, 250g pack. Contact Mastercare to confirm current availability and product details.", imageUrl: "https://imaginecare.co.ke/wp-content/uploads/2023/05/Septozyme-BFB-250g-222x300.png", imageSource: "https://imaginecare.co.ke/septozyme-bfb-biodigester-septic-tank-pit-sewage-compost-bacteria-enzymes/" },
   { slug: "doom-insecticide-spray-100ml", name: "Doom Insecticide Spray 100ml", price: 1000, category: "Insecticide", description: "Doom insecticide spray, 100ml pack. Contact Mastercare to confirm current availability and product details.", imageUrl: "https://healthhub.ke/image/cache/catalog/hh_products/First%20Aid/MORTEIN%20DOOM%20100ML-1000x1000.jpg", imageSource: "https://healthhub.ke/index.php?product_id=1433&route=product%2Fproduct" },
   { slug: "gold-chance-fertilizer-1l", name: "Gold Chance Fertilizer 1L", price: 2000, category: "Fertilizer", description: "Gold Chance Flower and Fruit liquid fertilizer, 1 litre pack. Contact Mastercare to confirm current availability and product details.", imageUrl: "https://dashboard.cendco.co.ke/assets/images/products/1776076151_4ab41a52e9694c2d.jpg", imageSource: "https://cendco.co.ke/product?slug=goldchance-flower-and-fruit" },
   { slug: "kmax-italy-20l-manual-knapsack-sprayer", name: "KMAX Italy 20L Manual Knapsack Sprayer", price: 2699, category: "Spraying Equipment", description: "KMAX Italy manual knapsack sprayer, 20 litre capacity. Contact Mastercare to confirm current availability and product details.", imageUrl: "https://ke.jumia.is/unsafe/fit-in/150x150/filters:fill(white)/product/09/8709923/1.jpg?6067=", imageSource: "https://www.jumia.co.ke/kmax-italy-20-litres-heavy-duty-manual-knapsack-sprayer-agricultural-farm-backpack-sprayer-pressure-garden-farm-chemical-weed-killer-pesticide-sprayer-329907890.html" },
   { slug: "emerald-200-sc-insecticide-100ml", name: "Emerald 200 SC Insecticide 100ml", price: 850, category: "Insecticide", description: "Emerald 200 SC insecticide, 100ml pack. Confirm the exact formulation and current product label with Mastercare before purchase." }
-] as const;
+];
 
 export function generateStaticParams() {
   return products.map(({ slug }) => ({ slug }));
