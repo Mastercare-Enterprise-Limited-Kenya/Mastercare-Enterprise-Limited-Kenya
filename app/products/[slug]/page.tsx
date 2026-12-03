@@ -129,8 +129,6 @@ export async function generateStaticParams() {
   const publishedProducts = await loadPublishedProducts();
   return publishedProducts.map(({ slug }) => ({ slug }));
 }
-  return products.map(({ slug }) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -160,7 +158,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = (await loadPublishedProducts()).find((item) => item.slug === slug);
   if (!product) notFound();
 
   const url = `${siteUrl}/products/${product.slug}/`;
