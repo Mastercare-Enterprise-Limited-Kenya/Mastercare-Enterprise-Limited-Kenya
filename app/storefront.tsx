@@ -55,7 +55,7 @@ function ProductArt({ product, large = false }: { product: FarmProduct; large?: 
   return <div className={`relative flex ${large ? "h-64" : "h-48"} items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${tones[product.category]}`}>
     <div className="absolute -right-7 -top-8 h-36 w-36 rounded-full border border-white/80" />
     <div className="absolute -bottom-12 -left-5 h-40 w-40 rounded-full border border-white/70" />
-    {product.imageUrl ? <img src={product.imageUrl + (product.imageUrl.includes("?") ? "&" : "?") + "tr=f-auto,q-80"} alt={product.name} className="relative h-full w-full object-contain p-5" loading="lazy"/> : <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>}
+    {product.imageUrl ? <img src={product.imageUrl.includes("ik.imagekit.io") ? product.imageUrl + (product.imageUrl.includes("?") ? "&" : "?") + "tr=f-auto,q-80" : product.imageUrl} alt={product.name} className="relative h-full w-full object-contain p-5" loading="lazy"/> : <span className={`relative drop-shadow-sm ${large ? "text-8xl" : "text-7xl"}`} role="img" aria-label={product.category}>{product.icon}</span>}
     <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-forest">Mastercare Select</span>
   </div>;
 }
