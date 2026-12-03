@@ -354,3 +354,23 @@ select { cursor: pointer; }
     padding: .3rem .25rem;
   }
 }
+
+
+/* Product thumbnails in the moving published-products banner. */
+.promo-marquee__photo {
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+  padding: 2px;
+}
+@media (max-width: 640px) {
+  .promo-marquee__photo {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+}
