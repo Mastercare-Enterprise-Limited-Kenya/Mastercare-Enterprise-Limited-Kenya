@@ -2,14 +2,12 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createAuthClient } from "@neon/auth";
+import { createAuthClient } from "@neondatabase/auth";
 
 const auth = createAuthClient(process.env.NEXT_PUBLIC_NEON_AUTH_URL!);
-const ADMIN_EMAIL = "dantewebz@gmail.com";
-
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

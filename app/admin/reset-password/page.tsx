@@ -4,7 +4,7 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
 export default function AdminResetPasswordPage() {
-  const [email, setEmail] = useState("dantewebz@gmail.com");
+  const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
   const [step, setStep] = useState<"email" | "reset" | "done">("email");
