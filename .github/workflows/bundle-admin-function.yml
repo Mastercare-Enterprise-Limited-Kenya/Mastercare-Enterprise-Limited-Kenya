@@ -1,0 +1,40 @@
+name: Bundle Neon admin function
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "neon-functions/admin/index.mjs"
+      - "neon-functions/admin/package.json"
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install function dependencies
+        working-directory: neon-functions/admin
+        run: npm install --no-audit --no-fund
+      - name: Bundle function dependencies
+        working-directory: neon-functions/admin
+        run: npm run build
+      - name: Commit bundled function
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const content = fs.readFileSync("neon-functions/admin/dist/index.mjs");
+            await github.rest.repos.createOrUpdateFileContents({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              path: "neon-functions/admin/dist/index.mjs",
+              message: "Build bundled Neon admin function",
+              content: content.toString("base64"),
+              branch: "main"
+            });
