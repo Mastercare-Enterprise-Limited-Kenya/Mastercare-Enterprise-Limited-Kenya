@@ -5,7 +5,9 @@
   "dependencies": {
     "@imagekit/next": "^2.1.0",
     "@neondatabase/serverless": "^1.0.2",
-    "jose": "^6.0.0"
+    "jose": "^6.0.0",
+    "@aws-sdk/client-s3": "^3.850.0",
+    "@aws-sdk/s3-request-presigner": "^3.850.0"
   },
   "devDependencies": {
     "esbuild": "^0.25.12"
