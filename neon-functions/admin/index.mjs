@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getUploadAuthParams } from "@imagekit/next/server";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const databaseUrl = process.env.DATABASE_URL;
 const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
@@ -230,9 +231,47 @@ async function products(request, method) {
   return error("Method not allowed.", 405);
 }
 
+
+function encryptGitHubToken(token) {
+  const key = process.env.GITHUB_TOKEN_ENCRYPTION_KEY;
+  if (!key || !/^[a-f0-9]{64}$/i.test(key)) throw new Error("GitHub token encryption is not configured.");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", Buffer.from(key, "hex"), iv);
+  const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  return [iv.toString("base64"), cipher.getAuthTag().toString("base64"), encrypted.toString("base64")].join(".");
+}
+function decryptGitHubToken(value) {
+  const key = process.env.GITHUB_TOKEN_ENCRYPTION_KEY;
+  if (!key || !/^[a-f0-9]{64}$/i.test(key)) throw new Error("GitHub token encryption is not configured.");
+  const [iv, tag, encrypted] = String(value || "").split(".");
+  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key, "hex"), Buffer.from(iv, "base64"));
+  decipher.setAuthTag(Buffer.from(tag, "base64"));
+  return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64")), decipher.final()]).toString("utf8");
+}
+async function saveGitHubConnection(request) {
+  try {
+    const body = await request.json();
+    const token = String(body.token || "").trim();
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{30,}$/.test(token)) return error("Paste a valid GitHub fine-grained token (github_pat_…) or classic token (ghp_…).", 400);
+    const encrypted = encryptGitHubToken(token);
+    await db`insert into private.integration_secrets (secret_name,secret_value,updated_at)
+      values ('github_contents_token',${encrypted},now())
+      on conflict (secret_name) do update set secret_value=excluded.secret_value,updated_at=now()`;
+    return response({ ok: true, message: "GitHub photo storage is connected securely." });
+  } catch (e) {
+    return error(e instanceof Error && e.message.includes("encryption") ? e.message : "Could not save the GitHub connection.", 500);
+  }
+}
+
 async function githubImageUpload(request) {
-  const token = process.env.GITHUB_CONTENTS_TOKEN;
-  if (!token) return error("GitHub photo storage is not configured yet. The secure GitHub upload token must be added to the Neon adminapi Function.", 503);
+  let token;
+  try {
+    const rows = await db`select secret_value from private.integration_secrets where secret_name='github_contents_token' limit 1`;
+    if (!rows[0]?.secret_value) return error("Connect GitHub photo storage in Admin settings before uploading photos.", 503);
+    token = decryptGitHubToken(rows[0].secret_value);
+  } catch {
+    return error("GitHub photo storage is not configured correctly. Reconnect GitHub in Admin settings.", 503);
+  }
   try {
     const body = await request.json();
     const title = String(body.title || "").trim();
@@ -307,6 +346,7 @@ export default {
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
     if (path.endsWith("/api/admin/products")) return products(request, request.method);
+    if (path.endsWith("/api/admin/github-connection") && request.method === "POST") return saveGitHubConnection(request);
     if (path.endsWith("/api/admin/github-image") && request.method === "POST") return githubImageUpload(request);
     if (path.endsWith("/api/admin/media-auth") && request.method === "GET") return mediaAuth(request);
     return error("Not found.", 404);
