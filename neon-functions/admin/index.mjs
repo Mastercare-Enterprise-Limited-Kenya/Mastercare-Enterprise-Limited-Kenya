@@ -56,7 +56,10 @@ function validateProduct(b) {
   return null;
 }
 function productImages(b) {
-  return Array.isArray(b.images) ? b.images.filter(x => typeof x === "string" && x.startsWith("https://")).slice(0, 12) : [];
+  const candidates = Array.isArray(b.images) ? b.images : [];
+  const urls = candidates.map(x => typeof x === "string" ? x : x && typeof x.url === "string" ? x.url : "").filter(x => /^https:\/\//i.test(x));
+  if (b.image_url && typeof b.image_url === "string" && /^https:\/\//i.test(b.image_url)) urls.unshift(b.image_url);
+  return [...new Set(urls)].slice(0, 12);
 }
 function productVariants(b) {
   return Array.isArray(b.variants) ? b.variants.filter(v => v.label?.trim() && Number.isSafeInteger(Number(v.price_kes)) && Number(v.price_kes) >= 0).slice(0, 20).map(v => ({ label: String(v.label).trim(), price_kes: Number(v.price_kes), compare_at_price_kes: v.compare_at_price_kes === "" || v.compare_at_price_kes == null ? null : Number(v.compare_at_price_kes) })) : [];
