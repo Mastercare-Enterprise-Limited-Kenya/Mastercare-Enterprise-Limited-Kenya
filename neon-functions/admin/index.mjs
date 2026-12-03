@@ -104,7 +104,7 @@ async function orders(request, method, auth) {
         coalesce((select json_agg(json_build_object('id',i.id,'product_name',i.product_name,'product_sku',i.product_sku,'image_url',i.image_url,'unit_label',i.unit_label,'quantity',i.quantity,'unit_price_kes',i.unit_price_kes,'line_total_kes',i.line_total_kes) order by i.id) from public.order_items i where i.order_id=o.id),'[]'::json) as order_items,
         coalesce((select json_agg(json_build_object('event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,'note',e.note,'actor',e.actor,'created_at',e.created_at) order by e.created_at desc) from public.order_events e where e.order_id=o.id),'[]'::json) as events
         from public.orders o order by o.created_at desc limit 300`;
-      return response({ orders: rows });
+      return response({ orders: rows, role: auth.profile.role });
     } catch { return error("Could not load orders from Neon.", 500); }
   }
   if (method !== "PATCH") return error("Method not allowed.", 405);
