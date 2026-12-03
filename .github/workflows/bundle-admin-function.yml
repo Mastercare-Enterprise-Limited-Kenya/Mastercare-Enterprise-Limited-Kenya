@@ -30,11 +30,19 @@ jobs:
           script: |
             const fs = require("fs");
             const content = fs.readFileSync("neon-functions/admin/dist/index.mjs");
+            let sha;
+            try {
+              const existing = await github.rest.repos.getContent({ owner: context.repo.owner, repo: context.repo.repo, path: "neon-functions/admin/dist/index.mjs", ref: "main" });
+              sha = existing.data.sha;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
             await github.rest.repos.createOrUpdateFileContents({
               owner: context.repo.owner,
               repo: context.repo.repo,
               path: "neon-functions/admin/dist/index.mjs",
               message: "Build bundled Neon admin function",
               content: content.toString("base64"),
+              ...(sha ? { sha } : {}),
               branch: "main"
             });
