@@ -213,7 +213,7 @@ export default function Storefront() {
   const navCategories = ["All Products", ...categories];
   const selectCategory = (value: string) => { setCategory(value); setMobileMenu(false); document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }); };
   const renderProductGrid = (items: FarmProduct[], compact = false) => (
-    <div className={compact ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"}>
+    <div className={compact ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4"}>
       {items.map((product) => <ProductCard key={product.id} product={product} selectedPack={selectedPacks[product.id] ?? product.packSizes[0].label} onPack={(pack) => setSelectedPacks((current) => ({ ...current, [product.id]: pack }))} onAdd={() => addToCart(product)} onView={() => setQuickView(product)} />)}
     </div>
   );
