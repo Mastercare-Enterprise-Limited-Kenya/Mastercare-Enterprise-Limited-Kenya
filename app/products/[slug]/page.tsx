@@ -94,7 +94,7 @@ async function loadPublishedProducts(): Promise<Product[]> {
   const endpoint = process.env.NEXT_PUBLIC_ADMIN_API_URL || process.env.NEXT_PUBLIC_SHOP_API_URL;
   if (!endpoint) return products;
   try {
-    const response = await fetch(endpoint.replace(/\\/$/, "") + "/api/products", { cache: "force-cache" });
+    const response = await fetch(endpoint.replace(/\/$/, "") + "/api/products", { cache: "force-cache" });
     if (!response.ok) return products;
     const data = await response.json();
     if (!Array.isArray(data.products)) return products;
