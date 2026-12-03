@@ -6102,7 +6102,10 @@ function validateProduct(b2) {
   return null;
 }
 function productImages(b2) {
-  return Array.isArray(b2.images) ? b2.images.filter((x2) => typeof x2 === "string" && x2.startsWith("https://")).slice(0, 12) : [];
+  const candidates = Array.isArray(b2.images) ? b2.images : [];
+  const urls = candidates.map((x2) => typeof x2 === "string" ? x2 : x2 && typeof x2.url === "string" ? x2.url : "").filter((x2) => /^https:\/\//i.test(x2));
+  if (b2.image_url && typeof b2.image_url === "string" && /^https:\/\//i.test(b2.image_url)) urls.unshift(b2.image_url);
+  return [...new Set(urls)].slice(0, 12);
 }
 function productVariants(b2) {
   return Array.isArray(b2.variants) ? b2.variants.filter((v2) => v2.label?.trim() && Number.isSafeInteger(Number(v2.price_kes)) && Number(v2.price_kes) >= 0).slice(0, 20).map((v2) => ({ label: String(v2.label).trim(), price_kes: Number(v2.price_kes), compare_at_price_kes: v2.compare_at_price_kes === "" || v2.compare_at_price_kes == null ? null : Number(v2.compare_at_price_kes) })) : [];
