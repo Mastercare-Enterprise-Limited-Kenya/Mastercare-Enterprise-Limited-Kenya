@@ -258,7 +258,7 @@ export default function Storefront() {
       <div className="promo-marquee__track">
         {[0, 1].map((copy) => (
           <div className="promo-marquee__group" key={copy} aria-hidden={copy === 1}>
-            {([...catalogueProducts].sort((a, b) => discount(b.packSizes[0].price, b.packSizes[0].originalPrice) - discount(a.packSizes[0].price, a.packSizes[0].originalPrice)).slice(0, 10)).map((product) => {
+            {catalogueProducts.slice(0, 10).map((product) => {
               const pack = product.packSizes[0];
               const off = discount(pack.price, pack.originalPrice);
               return (
@@ -268,12 +268,16 @@ export default function Storefront() {
                   type="button"
                   tabIndex={copy === 0 ? 0 : -1}
                   onClick={() => setQuickView(product)}
-                  aria-label={`Quick view ${product.name}, ${money(pack.price)}, ${off}% off`}
+                  aria-label={`View ${product.name}, ${money(pack.price)}`}
                 >
-                  <span className="promo-marquee__icon" aria-hidden="true">{product.icon}</span>
+                  {product.imageUrl ? (
+                    <img className="promo-marquee__photo" src={product.imageUrl} alt="" loading="lazy" />
+                  ) : (
+                    <span className="promo-marquee__icon" aria-hidden="true">{product.icon}</span>
+                  )}
                   <span className="promo-marquee__name">{product.name}</span>
                   <strong className="promo-marquee__price">{money(pack.price)}</strong>
-                  <span className="promo-marquee__deal">{off >= 15 ? `${off}% OFF · HOT DEAL` : `${off}% OFF`}</span>
+                  <span className="promo-marquee__deal">{off > 0 ? `${off}% OFF` : "VIEW PRODUCT"}</span>
                 </button>
               );
             })}
