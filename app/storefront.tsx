@@ -200,7 +200,9 @@ export default function Storefront() {
       `Customer: ${customer.name}`,
       `Phone: ${customer.phone}`,
       `Delivery location: ${customer.town}, ${customer.county}`,
-      `Payment preference: ${customer.payment}`,\n      "M-Pesa payment: Lipa na M-Pesa → Buy Goods → Till Number 9727221 (Mastercare Enterprise).",\n      "Please pay only after Mastercare confirms the order total and delivery charge.",
+      `Payment preference: ${customer.payment}`,
+      "M-Pesa payment: Lipa na M-Pesa → Buy Goods → Till Number 9727221 (Mastercare Enterprise).",
+      "Please pay only after Mastercare confirms the order total and delivery charge.",
       customer.notes ? `Notes: ${customer.notes}` : ""
     ].filter(Boolean).join("\n");
     setReceipt({ reference, message, total });
