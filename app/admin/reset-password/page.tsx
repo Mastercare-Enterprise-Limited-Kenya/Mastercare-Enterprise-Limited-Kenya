@@ -16,7 +16,7 @@ export default function AdminResetPasswordPage() {
     e.preventDefault();
     setBusy(true); setError(""); setMessage("");
     try {
-      const result = await authClient.forgetPassword.emailOtp({ email });
+      const result = await authClient.emailOtp.requestPasswordReset({ email });
       if (result.error) throw result.error;
       setStep("reset");
       setMessage("A password reset code has been sent. Check your inbox and spam folder.");
