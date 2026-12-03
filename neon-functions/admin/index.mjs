@@ -1,7 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getUploadAuthParams } from "@imagekit/next/server";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, PutBucketCorsCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { randomUUID } from "node:crypto";
 
@@ -257,13 +257,14 @@ async function createProductImageUploadUrl(request) {
       region, endpoint, forcePathStyle: true,
       credentials: { accessKeyId, secretAccessKey }
     });
+    await client.send(new PutBucketCorsCommand({ Bucket: "mastercare", CORSConfiguration: { CORSRules: [{ AllowedOrigins: [allowedOrigin], AllowedMethods: ["PUT", "GET", "HEAD"], AllowedHeaders: ["*"], ExposeHeaders: ["ETag"], MaxAgeSeconds: 3600 }] } }));
     const command = new PutObjectCommand({
       Bucket: "mastercare", Key: key, ContentType: contentType,
       CacheControl: "public, max-age=31536000, immutable"
     });
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
     const publicUrl = endpoint.replace(/\/$/, "") + "/mastercare/" + key.split("/").map(encodeURIComponent).join("/");
-    return response({ uploadUrl, publicUrl, key, headers: { "Content-Type": contentType } });
+    return response({ uploadUrl, publicUrl, key, headers: { "Content-Type": contentType, "Cache-Control": "public, max-age=31536000, immutable" } });
   } catch {
     return error("Could not prepare a secure product photo upload. Please retry.", 503);
   }
