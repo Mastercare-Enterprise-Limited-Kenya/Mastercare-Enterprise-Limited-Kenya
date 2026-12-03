@@ -273,3 +273,84 @@ select { cursor: pointer; }
 @media (min-width: 640px) {
   .storefront button:not(nav button) { min-height: 38px; }
 }
+
+
+/* Dense catalogue cards: four products across on wide screens and a compact 2x2 view on phones. */
+.storefront .product-card {
+  padding: .5rem;
+  border-radius: .8rem;
+  min-width: 0;
+}
+.storefront .product-card > div:first-child {
+  border-radius: .65rem;
+  height: clamp(104px, 15vw, 168px);
+}
+.storefront .product-card > div:first-child img {
+  padding: .45rem;
+}
+.storefront .product-card > div:first-child > span {
+  font-size: 8px;
+  padding: 2px 5px;
+  left: 5px;
+  bottom: 5px;
+}
+.storefront .product-card > div:first-child > span:nth-of-type(2) {
+  right: 5px;
+  left: auto;
+}
+.storefront .product-card > div:last-child {
+  padding: .4rem .15rem .15rem;
+}
+.storefront .product-card p {
+  font-size: .65rem;
+  line-height: 1.2;
+}
+.storefront .product-card h3 {
+  margin-top: .3rem;
+  min-height: 2.15rem;
+  font-size: .78rem;
+  line-height: 1.05rem;
+}
+.storefront .product-card label {
+  margin-top: .4rem;
+  font-size: .65rem;
+}
+.storefront .product-card select {
+  margin-top: .2rem;
+  min-height: 30px;
+  padding: .25rem .4rem;
+  font-size: .68rem;
+}
+.storefront .product-card strong {
+  font-size: .85rem;
+}
+.storefront .product-card button {
+  min-height: 29px;
+  padding: .35rem .4rem;
+  font-size: .65rem;
+  line-height: 1.1;
+}
+.storefront .product-card .mt-4 {
+  margin-top: .5rem;
+}
+@media (max-width: 640px) {
+  .storefront .product-card {
+    padding: .4rem;
+  }
+  .storefront .product-card > div:first-child {
+    height: 108px;
+  }
+  .storefront .product-card h3 {
+    font-size: .72rem;
+    line-height: .95rem;
+    min-height: 1.9rem;
+  }
+  .storefront .product-card .line-clamp-2 {
+    -webkit-line-clamp: 1;
+  }
+  .storefront .product-card button {
+    min-height: 27px;
+    font-size: .61rem;
+    padding: .3rem .25rem;
+  }
+}
