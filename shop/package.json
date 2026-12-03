@@ -14,7 +14,7 @@
     "react-dom": "^19.0.0",
     "@imagekit/next": "^2.1.0",
     "@neondatabase/serverless": "^1.0.2",
-    "@neon/auth": "0.8.2"
+    "@neondatabase/auth": "0.7.0-beta"
   },
   "devDependencies": {
     "@types/node": "^22.13.10",
