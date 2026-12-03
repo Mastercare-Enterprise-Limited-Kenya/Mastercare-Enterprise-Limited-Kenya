@@ -10,7 +10,8 @@ if (!databaseUrl || !authBaseUrl || !jwksUrl) {
 }
 const db = neon(databaseUrl);
 const jwks = createRemoteJWKSet(new URL(jwksUrl));
-const issuer = authBaseUrl;
+// Managed Better Auth sets iss and aud to the origin, not the full /neondb/auth URL.
+const issuer = new URL(authBaseUrl).origin;
 const allowedOrigin = "https://mastercareenterpriselimitedkenya.com";
 const allowedOrigins = new Set([allowedOrigin]);
 const categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment"];
