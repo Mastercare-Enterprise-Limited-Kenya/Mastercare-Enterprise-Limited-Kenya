@@ -6063,7 +6063,7 @@ var jwks = createRemoteJWKSet(new URL(jwksUrl));
 var issuer = new URL(authBaseUrl).origin;
 var allowedOrigin = "https://mastercareenterpriselimitedkenya.com";
 var allowedOrigins = /* @__PURE__ */ new Set([allowedOrigin]);
-var categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment"];
+var categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment", "Other Products"];
 var productStatuses = ["draft", "published", "archived"];
 var fulfilmentStatuses = ["approved", "processing", "packed", "dispatched", "delivered", "cancelled"];
 function response(data, status = 200) {
@@ -6109,6 +6109,18 @@ function productVariants(b2) {
 }
 function productTags(b2) {
   return Array.isArray(b2.tags) ? b2.tags : String(b2.tags || "").split(",").map((x2) => x2.trim()).filter(Boolean);
+}
+async function publicProducts() {
+  try {
+    const rows = await db`select id,name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,unit,stock_quantity,track_inventory,images,variants,image_url,featured,tags,seo_title,seo_description
+      from public.products
+      where status='published'
+      order by featured desc,name asc
+      limit 500`;
+    return response({ products: rows });
+  } catch {
+    return error("The product catalogue is temporarily unavailable.", 503);
+  }
 }
 async function trackOrder(request) {
   try {
@@ -6302,6 +6314,7 @@ var index_default = {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
     if (path.endsWith("/api/track") && request.method === "POST") return trackOrder(request);
+    if (path.endsWith("/api/products") && request.method === "GET") return publicProducts();
     const auth = await requireStaff(request);
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
