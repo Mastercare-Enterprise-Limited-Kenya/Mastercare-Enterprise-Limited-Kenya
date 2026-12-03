@@ -1,3 +1,5 @@
+import{createRequire as ___cr}from'node:module';import{fileURLToPath as ___f}from'node:url';import{dirname as ___d}from'node:path';const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);
+
 // node_modules/@neondatabase/serverless/index.mjs
 var Ro = Object.create;
 var Ie = Object.defineProperty;
