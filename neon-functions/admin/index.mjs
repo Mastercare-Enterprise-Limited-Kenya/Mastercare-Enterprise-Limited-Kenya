@@ -1,7 +1,9 @@
 import { neon } from "@neondatabase/serverless";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { getUploadAuthParams } from "@imagekit/next/server";
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { randomUUID } from "node:crypto";
 
 const databaseUrl = process.env.DATABASE_URL;
 const authBaseUrl = process.env.NEON_AUTH_BASE_URL;
@@ -232,82 +234,38 @@ async function products(request, method) {
 }
 
 
-function encryptGitHubToken(token) {
-  const key = createHash("sha256").update("mastercare-github-token-v1:" + databaseUrl).digest();
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
-  return [iv.toString("base64"), cipher.getAuthTag().toString("base64"), encrypted.toString("base64")].join(".");
-}
-function decryptGitHubToken(value) {
-  const key = createHash("sha256").update("mastercare-github-token-v1:" + databaseUrl).digest();
-  const [iv, tag, encrypted] = String(value || "").split(".");
-  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"));
-  decipher.setAuthTag(Buffer.from(tag, "base64"));
-  return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64")), decipher.final()]).toString("utf8");
-}
-async function saveGitHubConnection(request) {
-  try {
-    const body = await request.json();
-    const token = String(body.token || "").trim();
-    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{30,}$/.test(token)) return error("Paste a valid GitHub fine-grained token (github_pat_…) or classic token (ghp_…).", 400);
-    const encrypted = encryptGitHubToken(token);
-    await db`insert into private.integration_secrets (secret_name,secret_value,updated_at)
-      values ('github_contents_token',${encrypted},now())
-      on conflict (secret_name) do update set secret_value=excluded.secret_value,updated_at=now()`;
-    return response({ ok: true, message: "GitHub photo storage is connected securely." });
-  } catch (e) {
-    return error(e instanceof Error && e.message.includes("encryption") ? e.message : "Could not save the GitHub connection.", 500);
-  }
-}
-
-async function githubImageUpload(request) {
-  let token;
-  try {
-    const rows = await db`select secret_value from private.integration_secrets where secret_name='github_contents_token' limit 1`;
-    if (!rows[0]?.secret_value) return error("Connect GitHub photo storage in Admin settings before uploading photos.", 503);
-    token = decryptGitHubToken(rows[0].secret_value);
-  } catch {
-    return error("GitHub photo storage is not configured correctly. Reconnect GitHub in Admin settings.", 503);
-  }
+async function createProductImageUploadUrl(request) {
   try {
     const body = await request.json();
     const title = String(body.title || "").trim();
     const contentType = String(body.contentType || "").toLowerCase();
-    const base64 = String(body.base64 || "");
     const mimeToExt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
     const extension = mimeToExt[contentType];
     if (!title) return error("Enter the product name before uploading photos.", 400);
-    if (!extension || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) return error("Use a JPEG, PNG, WebP or AVIF image.", 400);
-    const estimatedBytes = Math.floor(base64.length * 3 / 4);
-    if (!base64 || estimatedBytes > 8 * 1024 * 1024) return error("Each photo must be 8 MB or smaller.", 413);
+    if (!extension) return error("Use a JPEG, PNG, WebP or AVIF photo.", 400);
+    const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+    const region = process.env.AWS_REGION;
+    const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
+    if (!endpoint || !region || !accessKeyId || !secretAccessKey) {
+      return error("Neon product photo storage is not available on the server yet.", 503);
+    }
     const slugRows = await db`select public.generate_unique_product_slug(${title}, null::uuid) as slug`;
     const slug = slugRows[0]?.slug || slugify(title);
-    const fileName = slug + "-" + Date.now() + "." + extension;
-    const path = "public/products/" + fileName;
-    const responseFromGitHub = await fetch("https://api.github.com/repos/Mastercare-Enterprise-Limited-Kenya/Mastercare-Enterprise-Limited-Kenya/contents/" + path, {
-      method: "PUT",
-      headers: {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "Bearer " + token,
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message: "Add product photo: " + fileName, content: base64, branch: "main" })
+    const key = "products/" + slug + "-" + randomUUID() + "." + extension;
+    const client = new S3Client({
+      region, endpoint, forcePathStyle: true,
+      credentials: { accessKeyId, secretAccessKey }
     });
-    const result = await responseFromGitHub.json().catch(() => ({}));
-    if (!responseFromGitHub.ok) {
-      const message = responseFromGitHub.status === 401 || responseFromGitHub.status === 403
-        ? "GitHub rejected the photo-storage credential. Check its repository Contents write permission."
-        : responseFromGitHub.status === 409
-          ? "GitHub had a temporary conflict while saving the photo. Please retry."
-          : "GitHub could not save the photo (" + responseFromGitHub.status + ").";
-      return error(message, responseFromGitHub.status >= 500 ? 502 : 400);
-    }
-    const imageUrl = "https://mastercareenterpriselimitedkenya.com/products/" + fileName;
-    return response({ ok: true, path, url: imageUrl, commit: result.commit?.sha || null }, 201);
+    const command = new PutObjectCommand({
+      Bucket: "mastercare", Key: key, ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable"
+    });
+    const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
+    const publicUrl = endpoint.replace(/\/$/, "") + "/mastercare/" + key.split("/").map(encodeURIComponent).join("/");
+    return response({ uploadUrl, publicUrl, key, headers: { "Content-Type": contentType } });
   } catch {
-    return error("The photo could not be saved to GitHub. Please retry.", 500);
+    return error("Could not prepare a secure product photo upload. Please retry.", 503);
   }
 }
 
@@ -344,8 +302,7 @@ export default {
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
     if (path.endsWith("/api/admin/products")) return products(request, request.method);
-    if (path.endsWith("/api/admin/github-connection") && request.method === "POST") return saveGitHubConnection(request);
-    if (path.endsWith("/api/admin/github-image") && request.method === "POST") return githubImageUpload(request);
+    if (path.endsWith("/api/admin/image-upload-url") && request.method === "POST") return createProductImageUploadUrl(request);
     if (path.endsWith("/api/admin/media-auth") && request.method === "GET") return mediaAuth(request);
     return error("Not found.", 404);
   }
