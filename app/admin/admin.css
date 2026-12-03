@@ -45,3 +45,5 @@
 .mc-pricing-fields input{width:100%;min-width:0;border:1px solid #d9e2d9;border-radius:8px;padding:9px;background:#fff;color:#24362a}
 .mc-pricing-fields button{border:0;border-radius:8px;background:#e3efe5;color:#1b6139;padding:10px 12px;font-size:12px;font-weight:800;white-space:nowrap}
 @media(max-width:620px){.mc-pricing-fields{grid-template-columns:1fr 1fr}.mc-pricing-fields button{grid-column:1/-1}}
+
+.mc-login-card label.mc-remember{display:flex;align-items:center;gap:9px;margin:12px 0 4px;font-size:12px;font-weight:600;color:var(--mc-muted)}.mc-login-card label.mc-remember input{width:16px;height:16px;margin:0;accent-color:var(--mc-green)}
