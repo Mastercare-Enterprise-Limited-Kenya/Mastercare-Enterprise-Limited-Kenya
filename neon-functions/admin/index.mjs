@@ -113,6 +113,7 @@ async function orders(request, method, auth) {
     if (!b.id || !b.action) return error("Order and action are required.", 400);
     if (["approve", "reject", "pricing"].includes(b.action) && !["admin", "manager"].includes(auth.profile.role)) return error("Only an administrator or manager can review orders or change pricing.", 403);
     if (["status", "tracking"].includes(b.action) && !["admin", "manager", "fulfilment"].includes(auth.profile.role)) return error("You are not allowed to update fulfilment.", 403);
+    if (b.action === "status" && b.order_status === "cancelled" && !["admin", "manager"].includes(auth.profile.role)) return error("Only an administrator or manager can cancel an order.", 403);
     const current = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
     if (!current.length) return error("Order not found.", 404);
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
