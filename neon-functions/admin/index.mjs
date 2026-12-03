@@ -14,7 +14,7 @@ const jwks = createRemoteJWKSet(new URL(jwksUrl));
 const issuer = new URL(authBaseUrl).origin;
 const allowedOrigin = "https://mastercareenterpriselimitedkenya.com";
 const allowedOrigins = new Set([allowedOrigin]);
-const categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment"];
+const categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment", "Other Products"];
 const productStatuses = ["draft", "published", "archived"];
 const fulfilmentStatuses = ["approved", "processing", "packed", "dispatched", "delivered", "cancelled"];
 
@@ -63,6 +63,19 @@ function productVariants(b) {
 }
 function productTags(b) {
   return Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(",").map(x => x.trim()).filter(Boolean);
+}
+
+async function publicProducts() {
+  try {
+    const rows = await db`select id,name,slug,sku,brand,category,short_description,description,price_kes,compare_at_price_kes,unit,stock_quantity,track_inventory,images,variants,image_url,featured,tags,seo_title,seo_description
+      from public.products
+      where status='published'
+      order by featured desc,name asc
+      limit 500`;
+    return response({ products: rows });
+  } catch {
+    return error("The product catalogue is temporarily unavailable.", 503);
+  }
 }
 
 async function trackOrder(request) {
@@ -241,6 +254,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "");
     if (path.endsWith("/api/track") && request.method === "POST") return trackOrder(request);
+    if (path.endsWith("/api/products") && request.method === "GET") return publicProducts();
     const auth = await requireStaff(request);
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
