@@ -66,8 +66,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
   const pack = product.packSizes.find((p) => p.label === selectedPack) ?? product.packSizes[0];
   const off = discount(pack.price, pack.originalPrice);
   const productSlug = product.slug || product.name.normalize("NFKD").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const shopOrigin = (process.env.NEXT_PUBLIC_SHOP_API_URL || "").replace(/\/$/, "");
-  const productHref = `${shopOrigin}/products/${productSlug}`;
+  const productHref = `/products/${productSlug}/`;
   return <article className="product-card group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl">
     <div className="relative">
       <Link href={productHref} aria-label={`View ${product.name} product page`}><ProductArt product={product} /></Link>
