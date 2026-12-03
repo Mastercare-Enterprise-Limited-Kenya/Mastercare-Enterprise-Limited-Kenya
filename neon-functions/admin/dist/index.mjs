@@ -6060,7 +6060,7 @@ if (!databaseUrl || !authBaseUrl || !jwksUrl) {
 }
 var db = ys(databaseUrl);
 var jwks = createRemoteJWKSet(new URL(jwksUrl));
-var issuer = authBaseUrl;
+var issuer = new URL(authBaseUrl).origin;
 var allowedOrigin = "https://mastercareenterpriselimitedkenya.com";
 var allowedOrigins = /* @__PURE__ */ new Set([allowedOrigin]);
 var categories = ["Herbicides", "Insecticides", "Fungicides", "Fertilizers & Foliar Feeds", "Certified Seeds", "Spraying Equipment"];
