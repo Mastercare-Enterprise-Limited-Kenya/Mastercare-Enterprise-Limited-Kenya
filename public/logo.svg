@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
-<title id="title">Mastercare Agrochemicals</title>
-<desc id="desc">Mastercare Agrochemicals logo with a green M, sunrise, seedling and crop fields, orange accent, and the slogan Healthy Crops. Prosperous Farmers.</desc>
+<title id="title">Mastercare Enterprise Limited Kenya</title>
+<desc id="desc">Mastercare Enterprise Limited Kenya logo with a green M, sunrise, seedling and crop fields, orange accent, and the slogan Healthy Crops. Prosperous Farmers.</desc>
 <defs>
   <linearGradient id="forest" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#15803d"/><stop offset="1" stop-color="#064e3b"/></linearGradient>
   <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#84cc16"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
@@ -25,14 +25,13 @@
   <path d="M13 210C88 119 203 89 359 80" fill="none" stroke="#f97316" stroke-width="15" stroke-linecap="round"/>
   <path d="M14 211C90 121 205 92 358 82" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
 </g>
-<!-- Wordmark -->
-<text x="370" y="176" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="900" letter-spacing="-5" fill="#14532d">Master</text>
-<text x="736" y="176" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="900" letter-spacing="-5" fill="#f97316">care</text>
-<text x="1135" y="102" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" fill="#14532d">®</text>
-<path d="M382 205h730" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
-<text x="385" y="258" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="800" letter-spacing="12" fill="#14532d">AGROCHEMICALS</text>
-<text x="390" y="305" font-family="Arial,Helvetica,sans-serif" font-size="34" font-style="italic" font-weight="700" fill="#166534">Healthy Crops. Prosperous Farmers.</text>
-<path d="M725 316c100-21 225-20 340 0" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+<!-- Full registered company wordmark -->\n<g>
+  <text x="390" y="142" font-family="Arial,Helvetica,sans-serif" font-size="88" font-weight="900" letter-spacing="-2" fill="#14532d">MASTERCARE</text>
+  <text x="394" y="208" font-family="Arial,Helvetica,sans-serif" font-size="43" font-weight="900" letter-spacing="2" fill="#f97316">ENTERPRISE LIMITED KENYA</text>
+  <path d="M394 226h720" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+  <text x="397" y="277" font-family="Arial,Helvetica,sans-serif" font-size="31" font-style="italic" font-weight="700" fill="#166534">Healthy Crops. Prosperous Farmers.</text>
+  <path d="M725 300c100-21 225-20 340 0" fill="none" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+</g>
 <!-- Service strip -->
 <rect x="18" y="340" width="1164" height="48" rx="22" fill="#075b36"/>
 <g fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700">
