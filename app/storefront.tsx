@@ -219,7 +219,7 @@ export default function Storefront() {
   const popularProducts = [...catalogueProducts].sort((a, b) => (b.reviews - a.reviews) || (b.rating - a.rating)).slice(0, 8);
   const newArrivals = [...catalogueProducts].slice(-8).reverse();
 
-  return <main className="min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
+  return <main className="storefront min-h-screen bg-[#FAFDF7] pb-20 text-slate-800 md:pb-0">
     <header className="sticky top-0 z-40 border-b border-[#CA8A04]/25 bg-[#14532D] text-white shadow-sm backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1440px] min-w-0 flex-col gap-3 px-3 py-3 sm:px-6 sm:py-4">
         <a href="#home" className="flex w-full items-center justify-center rounded-xl bg-white/95 px-3 py-3 shadow-sm ring-1 ring-[#FACC15]/40 sm:py-4" aria-label="Mastercare Enterprises Limited Kenya home">
