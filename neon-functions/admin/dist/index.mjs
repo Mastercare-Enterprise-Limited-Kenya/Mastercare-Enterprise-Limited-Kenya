@@ -6052,7 +6052,7 @@ var getUploadAuthParams = function({
 };
 
 // index.mjs
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 var databaseUrl = process.env.DATABASE_URL;
 var authBaseUrl = process.env.NEON_AUTH_BASE_URL;
 var jwksUrl = process.env.NEON_AUTH_JWKS_URL;
@@ -6293,16 +6293,14 @@ async function products(request, method) {
   return error("Method not allowed.", 405);
 }
 function encryptGitHubToken(token) {
-  const key = process.env.GITHUB_TOKEN_ENCRYPTION_KEY;
-  if (!key || !/^[a-f0-9]{64}$/i.test(key)) throw new Error("GitHub token encryption is not configured.");
+  const key = createHash("sha256").update("mastercare-github-token-v1:" + databaseUrl).digest();
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", Buffer.from(key, "hex"), iv);
+  const cipher = createCipheriv("aes-256-gcm", key, iv);
   const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
   return [iv.toString("base64"), cipher.getAuthTag().toString("base64"), encrypted.toString("base64")].join(".");
 }
 function decryptGitHubToken(value) {
-  const key = process.env.GITHUB_TOKEN_ENCRYPTION_KEY;
-  if (!key || !/^[a-f0-9]{64}$/i.test(key)) throw new Error("GitHub token encryption is not configured.");
+  const key = createHash("sha256").update("mastercare-github-token-v1:" + databaseUrl).digest();
   const [iv, tag2, encrypted] = String(value || "").split(".");
   const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key, "hex"), Buffer.from(iv, "base64"));
   decipher.setAuthTag(Buffer.from(tag2, "base64"));
