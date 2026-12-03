@@ -111,8 +111,8 @@ export default function Storefront() {
   const [receipt, setReceipt] = useState<{ reference: string; message: string; total: number } | null>(null);
 
   useEffect(() => {
-    const endpoint = process.env.NEXT_PUBLIC_SHOP_API_URL;
-    if (!endpoint || process.env.NEXT_PUBLIC_PUBLISH_VERIFIED_CATALOGUE !== "true") return;
+    const endpoint = process.env.NEXT_PUBLIC_SHOP_API_URL || process.env.NEXT_PUBLIC_ADMIN_API_URL;
+    if (!endpoint) return;
     fetch(endpoint.replace(/\/$/, "") + "/api/products")
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Catalogue unavailable")))
       .then((data) => {
@@ -121,7 +121,7 @@ export default function Storefront() {
           id: p.id, slug: p.slug, name: p.name, brand: p.brand || "Mastercare", category: categories.includes(p.category as any) ? p.category : "Herbicides",
           activeIngredient: p.short_description || "", crops: Array.isArray(p.tags) ? p.tags : [], targets: [],
           packSizes: Array.isArray(p.variants) && p.variants.length ? p.variants.map((v: any) => ({ label: v.label, price: Number(v.price_kes), originalPrice: Number(v.compare_at_price_kes || v.price_kes) })) : [{ label: p.unit || "piece", price: Number(p.price_kes), originalPrice: Number(p.compare_at_price_kes || p.price_kes) }],
-          stock: Number(p.stock_quantity) > 5 ? "In stock" : Number(p.stock_quantity) > 0 ? "Low stock" : "Enquire",
+          stock: "Enquire",
           rating: 5, reviews: 0, icon: "🌱", imageUrl: p.image_url || (Array.isArray(p.images) ? (typeof p.images[0] === "string" ? p.images[0] : p.images[0]?.url) : "") || "",
           description: p.description || p.short_description || "", dosage: "Follow the approved product label supplied with the product.",
           safety: "Follow manufacturer safety directions and use the specified protective equipment.",
