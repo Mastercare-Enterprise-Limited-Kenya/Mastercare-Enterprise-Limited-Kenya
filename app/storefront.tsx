@@ -77,7 +77,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
       <p className="text-xs font-bold uppercase tracking-[.1em] text-emerald-700">{product.brand} · {product.category}</p>
       <h3 className="mt-2 line-clamp-2 min-h-11 text-base font-bold leading-5 text-slate-900 sm:text-lg"><Link href={productHref} className="hover:text-emerald-800">{product.name}</Link></h3>
       <p className="mt-1 line-clamp-2 text-sm text-slate-600">{product.activeIngredient}</p>
-      <div className="mt-2 flex items-center gap-1 text-xs text-amber-500"><span>★</span><strong>{product.rating.toFixed(1)}</strong><span className="text-slate-400">({product.reviews})</span></div>
+      {product.reviews > 0 && <div className="mt-2 flex items-center gap-1 text-xs text-amber-500"><span>★</span><strong>{product.rating.toFixed(1)}</strong><span className="text-slate-400">({product.reviews})</span></div> }
       <label className="mt-3 text-xs font-semibold text-slate-600 sm:text-sm">Pack size</label>
       <select aria-label={`Pack size for ${product.name}`} value={selectedPack} onChange={(e) => onPack(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-emerald-600">
         {product.packSizes.map((p) => <option key={p.label} value={p.label}>{p.label}</option>)}
@@ -95,7 +95,7 @@ function ProductCard({ product, selectedPack, onPack, onAdd, onView }: {
 }
 
 export default function Storefront() {
-  const [catalogueProducts, setCatalogueProducts] = useState<FarmProduct[]>([]);
+  const [catalogueProducts, setCatalogueProducts] = useState<FarmProduct[]>(seedProducts);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All Products");
   const [crop, setCrop] = useState("All Crops");
