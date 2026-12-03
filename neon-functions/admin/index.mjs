@@ -242,7 +242,7 @@ function encryptGitHubToken(token) {
 function decryptGitHubToken(value) {
   const key = createHash("sha256").update("mastercare-github-token-v1:" + databaseUrl).digest();
   const [iv, tag, encrypted] = String(value || "").split(".");
-  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key, "hex"), Buffer.from(iv, "base64"));
+  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64"));
   decipher.setAuthTag(Buffer.from(tag, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(encrypted, "base64")), decipher.final()]).toString("utf8");
 }
