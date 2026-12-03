@@ -42,7 +42,7 @@ async function requireStaff(request) {
     const user = rows[0];
     if (!user) return { error: error("Your account could not be found.", 401) };
     if (user.banned) return { error: error("This account has been disabled.", 403) };
-    if (user.role !== "admin") return { error: error("Administrator access is required.", 403) };
+    if (!["admin", "manager", "fulfilment"].includes(user.role)) return { error: error("Authorized staff access is required.", 403) };
     return { user: { id: user.id, email: user.email }, profile: { role: user.role, full_name: user.name } };
   } catch {
     return { error: error("Your session is invalid or expired. Sign in again.", 401) };
@@ -112,6 +112,7 @@ async function orders(request, method, auth) {
     const b = await request.json();
     if (!b.id || !b.action) return error("Order and action are required.", 400);
     if (["approve", "reject", "pricing"].includes(b.action) && !["admin", "manager"].includes(auth.profile.role)) return error("Only an administrator or manager can review orders or change pricing.", 403);
+    if (["status", "tracking"].includes(b.action) && !["admin", "manager", "fulfilment"].includes(auth.profile.role)) return error("You are not allowed to update fulfilment.", 403);
     const current = await db`select * from public.orders where id=${b.id}::uuid limit 1`;
     if (!current.length) return error("Order not found.", 404);
     const order = current[0], actor = auth.profile.full_name || auth.user.email || "Staff";
@@ -243,8 +244,14 @@ export default {
     const auth = await requireStaff(request);
     if (auth.error) return auth.error;
     if (path.endsWith("/api/admin/orders")) return orders(request, request.method, auth);
-    if (path.endsWith("/api/admin/products")) return products(request, request.method);
-    if (path.endsWith("/api/admin/media-auth") && request.method === "GET") return mediaAuth(request);
+    if (path.endsWith("/api/admin/products")) {
+      if (auth.profile.role !== "admin") return error("Administrator access is required to manage products.", 403);
+      return products(request, request.method);
+    }
+    if (path.endsWith("/api/admin/media-auth") && request.method === "GET") {
+      if (auth.profile.role !== "admin") return error("Administrator access is required to upload product media.", 403);
+      return mediaAuth(request);
+    }
     return error("Not found.", 404);
   }
 };
